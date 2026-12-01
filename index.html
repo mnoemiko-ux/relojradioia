@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radio comunitaria con IA en tu muñeca</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#e6eaee; --panel:#ffffff; --ink:#14202e; --ink2:#4b5a6b; --ink3:#7d8a99; --line:#d3dae2;
+  --acc:#ff5a1f; --accd:#b83a07; --accs:#fff0e8; --ok:#1c9a68;
+  --r:14px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#d9dfe5;color:var(--ink);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{display:grid;grid-template-rows:auto 1fr;height:100vh;min-height:640px;gap:10px;padding:10px}
+
+/* ---------- encabezado ---------- */
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--panel);border-radius:var(--r);padding:8px 14px;box-shadow:0 1px 0 rgba(20,32,46,.06)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 320px}
+.brand svg{flex:none}
+.brand h1{font-size:17px;line-height:1.15;letter-spacing:-.01em}
+.brand p{font-size:12px;color:var(--ink2);line-height:1.25}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;background:#eef1f5;font-weight:600;font-size:14px;transition:background .15s,transform .1s}
+.btn:hover{background:#e1e6ec}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.pri:hover{background:#e84e14}
+.btn.on{background:var(--ink);color:#fff}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn[disabled]{opacity:.4;cursor:default}
+
+/* ---------- cuerpo ---------- */
+main{display:grid;grid-template-columns:206px minmax(0,1fr) 392px;gap:10px;min-height:0}
+.card{background:var(--panel);border-radius:var(--r);box-shadow:0 1px 0 rgba(20,32,46,.06)}
+nav#parts{padding:10px;display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0}
+nav#parts h2,.card h2{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-weight:700;margin:2px 4px 4px}
+.pb{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:7px 9px;border-radius:10px;border:1.5px solid transparent;transition:background .15s,border-color .15s;position:relative}
+.pb:hover{background:#f0f3f6}
+.pb .n{flex:none;width:23px;height:23px;border-radius:50%;background:#e9edf2;color:var(--ink2);font-size:12px;font-weight:700;display:grid;place-items:center}
+.pb b{display:block;font-size:14px;line-height:1.15}
+.pb small{display:block;font-size:11.5px;color:var(--ink3);line-height:1.2}
+.pb.on{background:var(--accs);border-color:var(--acc)}
+.pb.on .n{background:var(--acc);color:#fff}
+.pb.click{animation:clk .5s}
+@keyframes clk{0%{box-shadow:0 0 0 0 rgba(255,90,31,.55)}100%{box-shadow:0 0 0 14px rgba(255,90,31,0)}}
+.sep{height:1px;background:var(--line);margin:6px 4px}
+.hint{font-size:12px;color:var(--ink2);padding:6px 6px 2px;line-height:1.35}
+
+/* ---------- escenario ---------- */
+#stage{position:relative;border-radius:var(--r);overflow:hidden;background:#e9edf1;min-height:0;touch-action:none;box-shadow:0 1px 0 rgba(20,32,46,.06)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#gl:active{cursor:grabbing}
+#ovl{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#dims{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fff;border:2px solid var(--ink);color:var(--ink);font-size:12px;font-weight:700;display:grid;place-items:center;pointer-events:auto;cursor:pointer;transition:opacity .25s,background .15s}
+.pin:hover,.pin.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tag{position:absolute;left:0;top:0;background:#fff;border:1.5px solid var(--acc);color:var(--ink);font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 8px rgba(20,32,46,.14);transform:translate(12px,-50%)}
+.tag::before{content:"";position:absolute;left:-14px;top:50%;width:14px;height:2px;background:var(--acc)}
+#cap{position:absolute;left:14px;right:14px;top:12px;display:none;pointer-events:auto}
+#cap.show{display:block}
+.capbox{background:rgba(20,32,46,.92);color:#fff;border-radius:14px;padding:11px 14px 9px;max-width:720px;margin:0 auto;box-shadow:0 6px 22px rgba(20,32,46,.25)}
+.capbox .st{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#ffb596;font-weight:700}
+.capbox .tt{font-size:16.5px;font-weight:700;margin:1px 0 3px}
+.capbox .tx{font-size:14.5px;line-height:1.38;color:#e8edf3}
+.capbox .bar{height:3px;background:rgba(255,255,255,.16);border-radius:2px;margin-top:8px;overflow:hidden}
+.capbox .bar i{display:block;height:100%;width:0;background:var(--acc)}
+.capbox .ctl{display:flex;gap:6px;margin-top:8px}
+.capbox .ctl button{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600}
+.capbox .ctl button:hover{background:rgba(255,255,255,.26)}
+#dock{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;pointer-events:none}
+.dg{pointer-events:auto;background:rgba(255,255,255,.94);backdrop-filter:blur(4px);border-radius:12px;padding:6px 8px 7px;box-shadow:0 2px 10px rgba(20,32,46,.12)}
+.dg label.t{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:700;margin:0 2px 4px}
+.seg{display:flex;gap:2px;background:#eef1f5;border-radius:9px;padding:2px}
+.seg button{padding:5px 9px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.seg button:hover{background:#e2e7ed}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button.click{animation:clk .5s}
+.rg{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:11.5px;color:var(--ink2)}
+.rg input{flex:1;min-width:70px;accent-color:var(--acc)}
+.rg output{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+#nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;font-size:16px}
+
+/* ---------- columna derecha ---------- */
+aside{display:grid;grid-template-rows:auto 1fr;gap:10px;min-height:0;min-width:0}
+#info{padding:12px 14px 12px;overflow:auto;max-height:54vh;min-height:150px}
+#info h3{font-size:19px;letter-spacing:-.01em;line-height:1.2}
+#info .sub{font-size:12.5px;color:var(--accd);font-weight:700;margin:2px 0 6px}
+#info p{font-size:14px;color:var(--ink);margin:0 0 7px;line-height:1.42}
+#info p.r{background:var(--accs);border-radius:9px;padding:7px 10px;font-size:13.5px}
+#info .grp{display:flex;gap:6px;margin:4px 0 8px;align-items:center;font-size:12px;color:var(--ink2)}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin:6px 0}
+#info dt{color:var(--ink3)}
+#info dd{font-weight:600;font-variant-numeric:tabular-nums}
+#info .live{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}
+#info .live h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}
+#info .q{font-size:13px;color:var(--ink2);border-left:3px solid var(--acc);padding-left:9px;margin-top:8px}
+#data{display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:2px;padding:8px 8px 0;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:8px 4px 9px;font-size:13px;font-weight:700;color:var(--ink3);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button.click{animation:clk .5s}
+.pane{display:none;padding:12px 14px;overflow:auto;min-height:0;flex:1}
+.pane.on{display:block}
+.big{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.big small{font-size:15px;font-weight:600;color:var(--ink2);margin-left:4px;letter-spacing:0}
+.mut{font-size:12px;color:var(--ink2)}
+.rows{display:grid;gap:5px;margin:8px 0}
+.row{display:grid;grid-template-columns:104px 1fr 54px;gap:8px;align-items:center;font-size:12.5px}
+.row .bar{height:9px;border-radius:5px;background:#edf0f4;overflow:hidden}
+.row .bar i{display:block;height:100%;background:#5a6b7e;border-radius:5px;transition:width .3s}
+.row.hot .bar i{background:var(--acc)}
+.row.hot span:first-child{font-weight:700;color:var(--accd)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.tgl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tgl button{padding:6px 11px;border-radius:999px;background:#eef1f5;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.tgl button.on{background:var(--ink);color:#fff}
+canvas#spark{width:100%;height:58px;display:block;margin-top:4px}
+.gauge{display:flex;gap:14px;align-items:center}
+.gauge svg{flex:none}
+.stack{display:flex;height:22px;border-radius:7px;overflow:hidden;margin:8px 0 6px;background:#edf0f4}
+.stack i{display:block;height:100%;border-right:2px solid #fff;transition:opacity .2s}
+.leg{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:12px}
+.leg div{display:flex;align-items:center;gap:6px}
+.leg i{width:9px;height:9px;border-radius:3px;flex:none}
+.leg b{margin-left:auto;font-variant-numeric:tabular-nums}
+table.m{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+table.m td{padding:5px 0;border-bottom:1px solid #eef1f5;vertical-align:top}
+table.m td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.src{font-size:11px;color:var(--ink3);line-height:1.35;margin-top:10px}
+.mini{display:flex;gap:10px;margin-top:8px}
+.mini>div{flex:1;background:#f3f5f8;border-radius:10px;padding:7px 9px}
+.mini .bb{height:7px;background:#e0e5eb;border-radius:4px;margin-top:5px;overflow:hidden}
+.mini .bb i{display:block;height:100%;background:var(--ok);width:100%}
+
+/* ---------- cursor del recorrido ---------- */
+#cursor{position:fixed;left:0;top:0;width:30px;height:30px;z-index:50;pointer-events:none;opacity:0;transition:left .95s cubic-bezier(.65,0,.35,1),top .95s cubic-bezier(.65,0,.35,1),opacity .3s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+#cursor.show{opacity:1}
+
+/* ---------- pantallas chicas ---------- */
+@media (max-width:1180px){
+  main{grid-template-columns:190px minmax(0,1fr) 340px}
+}
+
+
+/* ================= MODO CELULAR / TABLET (se activa por JS: body.mob) ================= */
+html{-webkit-text-size-adjust:100%}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#mtabs{display:none}
+body.mob{--sh:44vh}
+@supports (height:1dvh){body.mob{--sh:44dvh}}
+body.mob #app{height:100vh;min-height:0;gap:6px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+@supports (height:1dvh){body.mob #app{height:100dvh}}
+body.mob header{padding:6px 10px;gap:8px;flex-wrap:nowrap;min-width:0}
+body.mob .brand{flex:1 1 auto;gap:8px}
+body.mob .brand svg{width:30px;height:30px}
+body.mob .brand>div{min-width:0}
+body.mob .brand h1{font-size:14px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.mob .brand p{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mob .hbtns{flex:none}
+body.mob .btn{min-height:40px;padding:8px 12px;font-size:13px}
+body.mob main{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0;position:relative}
+body.mob aside{display:contents}
+body.mob #stage{order:1;flex:1 1 0;min-height:150px}
+body.mob nav#parts,body.mob #vsheet,body.mob #info,body.mob #data,body.mob #cap{order:2;flex:none;display:none}
+body.mob nav#parts,body.mob #vsheet,body.mob #info,body.mob #data{max-height:var(--sh);overflow:auto;overscroll-behavior:contain}
+body.mob #data{overflow:hidden}
+body.mob[data-m="parts"] nav#parts{display:grid}
+body.mob[data-m="vistas"] #vsheet{display:flex}
+body.mob[data-m="info"] #info{display:block}
+body.mob[data-m="datos"] #data{display:flex}
+body.mob #cap.show{display:block}
+/* hoja Partes */
+body.mob nav#parts{grid-template-columns:1fr 1fr;gap:4px;align-content:start;padding:8px}
+body.mob nav#parts h2,body.mob nav#parts .sep{grid-column:1/-1;display:block}
+body.mob nav#parts .hint{display:none}
+body.mob .pb{min-height:48px;width:auto;white-space:normal}
+body.mob .pb small{display:block}
+/* hoja Vistas (el dock se mueve acá) */
+body.mob #vsheet{flex-direction:column;gap:8px;padding:8px;max-height:calc(var(--sh) + 8dvh)}
+body.mob #dock{position:static;display:flex;flex-direction:column;align-items:stretch;gap:8px;pointer-events:auto}
+body.mob #vsheet .dg{background:#f4f6f9;box-shadow:none;backdrop-filter:none;padding:8px 9px 9px}
+body.mob #vsheet .seg{flex-wrap:wrap}
+body.mob #vsheet .seg button{flex:1 1 auto;min-height:40px;padding:8px 12px;font-size:14px}
+body.mob #vsheet .rg{font-size:13px;margin-top:8px}
+body.mob #vsheet .rg input{height:30px}
+body.mob #vsheet .xrow{display:flex;gap:8px;flex-wrap:wrap}
+/* hoja Info / Datos */
+body.mob #info{padding:12px 14px}
+body.mob .tabs button{min-height:44px}
+body.mob .tgl button{min-height:38px}
+/* recorrido: la leyenda va debajo del 3D, sin tapar el modelo */
+body.mob #cap{position:static;left:auto;right:auto;top:auto}
+body.mob .capbox{max-width:none;padding:9px 12px 8px}
+body.mob .capbox .tt{font-size:15px}
+body.mob .capbox .tx{font-size:13.5px;line-height:1.35;max-height:24vh;overflow:auto}
+body.mob .capbox .ctl{flex-wrap:wrap}
+body.mob .capbox .ctl button{padding:8px 13px;font-size:13px;min-height:38px}
+body.mob #cursor{display:none}
+/* pines y rótulos aptos para el dedo */
+body.mob .pin{width:32px;height:32px;margin:-16px 0 0 -16px;font-size:14px}
+body.mob .tag{font-size:12px}
+body.mob #stage::after{content:"Arrastrá para girar · pellizcá para acercar";position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:var(--ink3);pointer-events:none}
+body.mob:not([data-m=""]) #stage::after,body.mob.touring #stage::after{display:none}
+/* barra de pestañas inferior */
+body.mob #mtabs{display:flex;gap:6px;background:var(--panel);border-radius:var(--r);padding:5px}
+body.mob #mtabs button{flex:1;min-height:46px;border-radius:10px;font-weight:700;font-size:14px;color:var(--ink2)}
+body.mob #mtabs button.on{background:var(--ink);color:#fff}
+/* celular acostado: 3D a la izquierda, hoja a la derecha, pestañas en columna */
+@media (orientation:landscape) and (max-height:520px){
+  body.mob #app{grid-template-columns:minmax(0,1fr) 66px;grid-template-rows:auto minmax(0,1fr)}
+  body.mob header{grid-column:1/-1;padding:4px 10px}
+  body.mob .brand p{display:none}
+  body.mob .btn{min-height:34px;padding:5px 12px}
+  body.mob main{grid-column:1;grid-row:2;flex-direction:row}
+  body.mob #mtabs{grid-column:2;grid-row:2;flex-direction:column}
+  body.mob #mtabs button{min-height:0;font-size:12.5px;padding:0 2px}
+  body.mob nav#parts,body.mob #vsheet,body.mob #info,body.mob #data{width:min(52%,420px);max-height:none}
+  body.mob #cap{width:min(52%,420px);max-height:none;overflow:auto;align-self:stretch}
+  body.mob .capbox{min-height:100%}
+  body.mob .capbox .tx{max-height:none}
+  body.mob #stage{min-height:0;min-width:140px}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="9" width="18" height="22" rx="6" fill="#14202e"/><rect x="13.5" y="11.5" width="13" height="17" rx="4" fill="#1d2d40"/><path d="M15.5 22.5l2-3 2 4 2-6 2 5" stroke="#ff5a1f" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="14" y="2" width="12" height="7" rx="2.5" fill="#8794a3"/><rect x="14" y="31" width="12" height="7" rx="2.5" fill="#8794a3"/></svg>
+    <div>
+      <h1>Radio comunitaria con IA · en tu muñeca</h1>
+      <p>Simulador 3D del reloj inteligente con auriculares · Trayecto Auxiliar en IA · ISFD y T «República Federal de Alemania», El Colorado, Formosa</p>
+    </div>
+  </div>
+  <div class="hbtns">
+    <button class="btn pri" id="bTour">▶ Recorrido automático</button>
+    <button class="btn" id="bVoz" title="Que el recorrido se lea en voz alta">Voz: apagada</button>
+    <button class="btn" id="bSon" title="Escuchar un chamamé de ejemplo como si fuera la radio">Sonido: apagado</button>
+  </div>
+</header>
+
+<main>
+  <nav id="parts" class="card" aria-label="Partes del objeto">
+    <h2>Partes</h2>
+    <button class="pb" data-p="carcasa"><span class="n">1</span><span><b>Carcasa</b><small>caja, corona y correa</small></span></button>
+    <button class="pb" data-p="pantalla"><span class="n">2</span><span><b>Pantalla</b><small>cristal y OLED</small></span></button>
+    <button class="pb" data-p="placa"><span class="n">3</span><span><b>Cerebro / placa</b><small>procesador e IA</small></span></button>
+    <button class="pb" data-p="bateria"><span class="n">4</span><span><b>Batería</b><small>la energía</small></span></button>
+    <button class="pb" data-p="camara"><span class="n">5</span><span><b>Cámara</b><small>¿tiene? mirá</small></span></button>
+    <button class="pb" data-p="mic"><span class="n">6</span><span><b>Micrófono</b><small>tu voz entra</small></span></button>
+    <button class="pb" data-p="parlante"><span class="n">7</span><span><b>Parlante</b><small>el sonido sale</small></span></button>
+    <button class="pb" data-p="motor"><span class="n">8</span><span><b>Motor háptico</b><small>vibra y avisa</small></span></button>
+    <button class="pb" data-p="sensores"><span class="n">9</span><span><b>Sensores</b><small>pulso, movimiento</small></span></button>
+    <button class="pb" data-p="antena"><span class="n">10</span><span><b>Antena</b><small>Wi-Fi y Bluetooth</small></span></button>
+    <div class="sep"></div>
+    <button class="pb" data-p="reloj"><span class="n">⌚</span><span><b>Reloj completo</b></span></button>
+    <button class="pb" data-p="auris"><span class="n">🎧</span><span><b>Auriculares</b></span></button>
+    <button class="pb" data-p=""><span class="n">✕</span><span><b>Mostrar todo</b></span></button>
+    <p class="hint">Atajos: <b>1–9</b> y <b>0</b> eligen partes, <b>Espacio</b> pausa el recorrido, <b>Esc</b> arma todo de nuevo.</p>
+  </nav>
+
+  <section id="stage" aria-label="Vista 3D">
+    <canvas id="gl"></canvas>
+    <div id="nogl"><div><b>Tu navegador no puede mostrar gráficos 3D (WebGL).</b><br>Probá con Chrome, Edge o Firefox actualizados, o con otra computadora.</div></div>
+    <div id="ovl"><svg id="dims"></svg></div>
+    <div id="cap"><div class="capbox">
+      <div class="st" id="capSt"></div><div class="tt" id="capTt"></div><div class="tx" id="capTx"></div>
+      <div class="bar"><i id="capBar"></i></div>
+      <div class="ctl"><button id="cPause">⏸ Pausar</button><button id="cNext">Siguiente ›</button><button id="cStop">Salir del recorrido</button></div>
+    </div></div>
+    <div id="dock">
+      <div class="dg"><label class="t">Armado</label>
+        <div class="seg" id="sgEx"><button data-v="0">Armado</button><button data-v="1">Desarmado</button></div>
+        <div class="rg"><input type="range" id="rgEx" min="0" max="100" value="0" aria-label="Qué tan separadas están las piezas"><output id="ouEx">0 %</output></div>
+      </div>
+      <div class="dg"><label class="t">Corte</label>
+        <div class="seg" id="sgCut"><button data-v="off">Sin corte</button><button data-v="x">Lateral</button><button data-v="y">Superior</button></div>
+        <div class="rg"><input type="range" id="rgCut" min="-100" max="100" value="0" aria-label="Posición del corte"><output id="ouCut">0 mm</output></div>
+      </div>
+      <div class="dg"><label class="t">Cámara</label>
+        <div class="seg" id="sgCam"><button data-v="frente">Frente</button><button data-v="tres">3/4</button><button data-v="lado">Lado</button><button data-v="arriba">Arriba</button><button data-v="muneca">Muñeca</button><button data-v="oido">Oído</button></div>
+      </div>
+      <div class="dg"><label class="t">Ayudas</label>
+        <div class="seg" id="sgAid"><button data-v="pins" class="on">Pines</button><button data-v="dims">Medidas</button><button data-v="q">Calidad</button></div>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div id="info" class="card"></div>
+    <div id="data" class="card">
+      <div class="tabs" id="tabs">
+        <button data-t="consumo" class="on">Consumo</button><button data-t="bateria">Batería</button><button data-t="peso">Peso</button><button data-t="medidas">Medidas</button>
+      </div>
+      <div class="pane on" id="pn-consumo">
+        <div class="mut">Consumo ahora (estimado)</div>
+        <div class="big"><span id="cTot">0</span><small>mW</small></div>
+        <div class="rows" id="cRows"></div>
+        <canvas id="spark" width="720" height="116"></canvas>
+        <div class="mut">Últimos segundos: los picos son el motor háptico avisando.</div>
+        <div class="tgl" id="tgUso">
+          <button data-k="radio" class="on">Radio sonando</button>
+          <button data-k="ai" class="on">IA activa</button>
+          <button data-k="screen" class="on">Pantalla prendida</button>
+          <button data-k="saver">Ahorro de energía</button>
+        </div>
+      </div>
+      <div class="pane" id="pn-bateria">
+        <div class="gauge">
+          <svg width="116" height="116" viewBox="0 0 116 116"><circle cx="58" cy="58" r="48" fill="none" stroke="#edf0f4" stroke-width="12"/><circle id="gArc" cx="58" cy="58" r="48" fill="none" stroke="#ff5a1f" stroke-width="12" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="0" transform="rotate(-90 58 58)"/><text id="gPct" x="58" y="65" text-anchor="middle" font-size="26" font-weight="800" fill="#14202e">100%</text></svg>
+          <div><div class="mut">Reloj</div><div class="big" style="font-size:26px"><span id="bMah">286</span><small>mAh</small></div><div class="mut" id="bWh"></div></div>
+        </div>
+        <p style="margin-top:10px;font-size:14px">Con este uso te dura <b id="bAut">—</b>.</p>
+        <div class="mut" id="bClk"></div>
+        <div class="mini">
+          <div><div class="mut">Auricular izq.</div><b id="bL">100 %</b><div class="bb"><i id="bLb"></i></div></div>
+          <div><div class="mut">Auricular der.</div><b id="bR">100 %</b><div class="bb"><i id="bRb"></i></div></div>
+        </div>
+        <div class="tgl"><button id="bRec">Recargar al 100 %</button><button id="bSpd" data-k="spd">Tiempo ×240</button></div>
+        <p class="src">El reloj gasta mucho más con radio e IA prendidas que en uso normal: por eso importa el ahorro de energía. Cambiá el uso en la pestaña Consumo y mirá cómo cambia la autonomía.</p>
+      </div>
+      <div class="pane" id="pn-peso">
+        <div class="mut">Reloj sin correa</div>
+        <div class="big"><span id="wTot">41,7</span><small>g</small></div>
+        <div class="stack" id="wStack"></div>
+        <div class="leg" id="wLeg"></div>
+        <table class="m" style="margin-top:10px"><tr><td>Correa</td><td>9,5 g</td></tr><tr><td>Cada auricular</td><td id="wBud">5,55 g</td></tr><tr><td><b>Todo junto</b> (reloj + correa + 2 auris.)</td><td id="wAll"></td></tr></table>
+        <p class="src">Al seleccionar una parte, su tramo se pinta de naranja.</p>
+      </div>
+      <div class="pane" id="pn-medidas">
+        <table class="m">
+          <tr><td>Reloj (caja)</td><td>46 × 39 × 9,7 mm</td></tr>
+          <tr><td>Pantalla</td><td>1,96″ · 496 × 416 px</td></tr>
+          <tr><td>Ancho de correa (aprox.)</td><td>22 mm</td></tr>
+          <tr><td>Auricular</td><td>30,9 × 19,2 × 27 mm</td></tr>
+          <tr><td>Pila del auricular</td><td>49,7 mAh</td></tr>
+          <tr><td>Bluetooth</td><td>5.3</td></tr>
+        </table>
+        <div class="tgl"><button id="mDim">Mostrar cotas en el 3D</button></div>
+        <p class="src"><b>De dónde salen los números.</b> Medidas y pesos: fichas técnicas de un reloj de 46 mm (GSMArena) y de auriculares tipo AirPods Pro (Apple; pila: MacRumors). El reparto de pesos por pieza, la batería del reloj (≈ 1,1 Wh) y todos los consumos son <b>estimaciones de diseño</b>, no mediciones de un prototipo.</p>
+      </div>
+    </div>
+  </aside>
+</main>
+<nav id="mtabs" aria-label="Paneles"><button data-m="parts">Partes</button><button data-m="vistas">Vistas</button><button data-m="info">Info</button><button data-m="datos">Datos</button></nav>
+</div>
+<div id="cursor"><svg viewBox="0 0 30 30" width="30" height="30"><path d="M5 3l18 9.5-8 2.3-3.2 8z" fill="#fff" stroke="#14202e" stroke-width="2" stroke-linejoin="round"/></svg></div>
+
+<script>
+'use strict';
+/* ===== Motor 3D mínimo (WebGL 1) — sin librerías, funciona sin internet ===== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const hex=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)};
+const D2R=Math.PI/180;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- matrices 4x4 (columna mayor) ---------- */
+const M4={
+  I:()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),
+  mul(a,b,o){o=o||new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o},
+  tr:(x,y,z)=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]),
+  rx(a){const c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1])},
+  ry(a){const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1])},
+  rz(a){const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1])},
+  sc:(k)=>new Float32Array([k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1]),
+  persp(fy,asp,n,f){const t=1/Math.tan(fy/2);return new Float32Array([t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0])},
+  look(e,t,up){let fx=t[0]-e[0],fy=t[1]-e[1],fz=t[2]-e[2];let l=Math.hypot(fx,fy,fz);fx/=l;fy/=l;fz/=l;
+    let rx=fy*up[2]-fz*up[1],ry=fz*up[0]-fx*up[2],rz=fx*up[1]-fy*up[0];l=Math.hypot(rx,ry,rz);rx/=l;ry/=l;rz/=l;
+    const ux=ry*fz-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy-ry*fx;
+    return{m:new Float32Array([rx,ux,-fx,0,ry,uy,-fy,0,rz,uz,-fz,0,-(rx*e[0]+ry*e[1]+rz*e[2]),-(ux*e[0]+uy*e[1]+uz*e[2]),fx*e[0]+fy*e[1]+fz*e[2],1]),r:[rx,ry,rz],u:[ux,uy,uz],f:[fx,fy,fz]}},
+  comp(p,r){let m=M4.tr(p[0],p[1],p[2]);if(r[2])m=M4.mul(m,M4.rz(r[2]*D2R));if(r[1])m=M4.mul(m,M4.ry(r[1]*D2R));if(r[0])m=M4.mul(m,M4.rx(r[0]*D2R));return m},
+  pt(m,x,y,z){return[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]]}
+};
+
+/* ---------- generadores de mallas ---------- */
+class Geo{
+  constructor(){this.p=[];this.n=[];this.t=[];this.i=[]}
+  v(x,y,z,nx,ny,nz,u=0,w=0){const k=this.p.length/3;this.p.push(x,y,z);this.n.push(nx,ny,nz);this.t.push(u,w);return k}
+  quad(a,b,c,d){this.i.push(a,b,c,a,c,d)}
+  tri(a,b,c){this.i.push(a,b,c)}
+  done(){return{p:new Float32Array(this.p),n:new Float32Array(this.n),t:new Float32Array(this.t),i:new Uint16Array(this.i)}}
+}
+/* caja con bordes redondeados (sin escala no uniforme) */
+function roundedBox(w,h,d,r,s=3){
+  const g=new Geo(),hx=w/2,hy=h/2,hz=d/2;r=Math.min(r,hx,hy,hz);
+  const ix=hx-r,iy=hy-r,iz=hz-r;
+  const ax=(half,inner)=>{const a=[];for(let k=0;k<=s;k++)a.push(-half+(half-inner)*k/s);for(let k=0;k<=s;k++)a.push(inner+(half-inner)*k/s);return a};
+  const A=[ax(hx,ix),ax(hy,iy),ax(hz,iz)],H=[hx,hy,hz],IN=[ix,iy,iz];
+  for(let f=0;f<3;f++){const u=(f+1)%3,v=(f+2)%3;
+    for(const sg of[-1,1]){
+      const au=A[u],av=A[v],base=g.p.length/3;
+      for(let a=0;a<au.length;a++)for(let b=0;b<av.length;b++){
+        const p=[0,0,0];p[f]=sg*H[f];p[u]=au[a];p[v]=av[b];
+        const q=[clamp(p[0],-ix,ix),clamp(p[1],-iy,iy),clamp(p[2],-iz,iz)];
+        let n=[p[0]-q[0],p[1]-q[1],p[2]-q[2]];const l=Math.hypot(n[0],n[1],n[2]);
+        if(l<1e-9){n=[0,0,0];n[f]=sg}else n=[n[0]/l,n[1]/l,n[2]/l];
+        g.v(q[0]+n[0]*r,q[1]+n[1]*r,q[2]+n[2]*r,n[0],n[1],n[2]);
+      }
+      for(let a=0;a<au.length-1;a++)for(let b=0;b<av.length-1;b++){const i0=base+a*av.length+b;g.quad(i0,i0+av.length,i0+av.length+1,i0+1)}
+    }}
+  return g.done();
+}
+/* torneado: perfil [[radio,y],...]; puntos repetidos = arista viva */
+function lathe(prof,seg=28,sq=1){
+  const g=new Geo(),n=prof.length;
+  const same=(a,b)=>Math.abs(a[0]-b[0])<1e-6&&Math.abs(a[1]-b[1])<1e-6;
+  const sn=(a,b)=>{const dr=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dr,dy)||1;return[dy/l,-dr/l]};
+  const nr=[];
+  for(let j=0;j<n;j++){let sx=0,sy=0;
+    if(j>0&&!same(prof[j],prof[j-1])){const s=sn(prof[j-1],prof[j]);sx+=s[0];sy+=s[1]}
+    if(j<n-1&&!same(prof[j],prof[j+1])){const s=sn(prof[j],prof[j+1]);sx+=s[0];sy+=s[1]}
+    const l=Math.hypot(sx,sy)||1;nr.push([sx/l,sy/l])}
+  for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2,c=Math.cos(a),s=Math.sin(a);
+    for(let j=0;j<n;j++){const[r,y]=prof[j],[q,ny]=nr[j];
+      let nx=q*c,nz=q*s/sq;const l=Math.hypot(nx,ny,nz)||1;
+      g.v(r*c,y,r*s*sq,nx/l,ny/l,nz/l)}}
+  for(let i=0;i<seg;i++)for(let j=0;j<n-1;j++){if(same(prof[j],prof[j+1]))continue;const a=i*n+j,b=(i+1)*n+j;g.quad(a,b,b+1,a+1)}
+  return g.done();
+}
+/* contorno de rectángulo redondeado (x,z) con normales */
+function rrOutline(w,l,r,n=10){
+  const hx=w/2-r,hz=l/2-r,P=[],N=[];
+  for(const[cx,cz,a0]of[[hx,hz,0],[-hx,hz,Math.PI/2],[-hx,-hz,Math.PI],[hx,-hz,1.5*Math.PI]])
+    for(let k=0;k<=n;k++){const a=a0+k/n*Math.PI/2,nx=Math.cos(a),nz=Math.sin(a);P.push([cx+r*nx,cz+r*nz]);N.push([nx,nz])}
+  return{P,N};
+}
+function gearOutline(r,teeth,depth){
+  const P=[],N=[],n=teeth*4;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rr=r+((i>>1)&1?-depth:0);P.push([rr*Math.cos(a),rr*Math.sin(a)]);N.push([Math.cos(a),Math.sin(a)])}
+  return{P,N};
+}
+/* barrido de un perfil [d,y] (d = desplazamiento hacia afuera) a lo largo de un contorno */
+function sweep(o,polys,g){
+  g=g||new Geo();const N=o.P.length;
+  for(const poly of polys){
+    const m=poly.length,nn=[];
+    for(let j=0;j<m;j++){let sd=0,sy=0;
+      if(j>0){const dd=poly[j][0]-poly[j-1][0],dy=poly[j][1]-poly[j-1][1],l=Math.hypot(dd,dy)||1;sd+=dy/l;sy+=-dd/l}
+      if(j<m-1){const dd=poly[j+1][0]-poly[j][0],dy=poly[j+1][1]-poly[j][1],l=Math.hypot(dd,dy)||1;sd+=dy/l;sy+=-dd/l}
+      const l=Math.hypot(sd,sy)||1;nn.push([sd/l,sy/l])}
+    const base=g.p.length/3;
+    for(let i=0;i<N;i++){const[x,z]=o.P[i],[nx,nz]=o.N[i];
+      for(let j=0;j<m;j++){const d=poly[j][0],y=poly[j][1];g.v(x+nx*d,y,z+nz*d,nx*nn[j][0],nn[j][1],nz*nn[j][0])}}
+    for(let i=0;i<N;i++){const i2=(i+1)%N;for(let j=0;j<m-1;j++){const a=base+i*m+j,b=base+i2*m+j;g.quad(a,b,b+1,a+1)}}
+  }
+  return g;
+}
+function fan(o,d,y,ny,g){
+  const c=g.v(0,y,0,0,ny,0),N=o.P.length,b=g.p.length/3;
+  for(let i=0;i<N;i++){g.v(o.P[i][0]+o.N[i][0]*d,y,o.P[i][1]+o.N[i][1]*d,0,ny,0)}
+  for(let i=0;i<N;i++)g.tri(c,b+i,b+(i+1)%N);
+}
+function slab(w,l,r,y0,y1,bv=0,n=10){
+  const o=rrOutline(w,l,r,n),g=new Geo();
+  sweep(o,bv>0?[[[-bv,y0],[0,y0+bv],[0,y1-bv],[-bv,y1]]]:[[[0,y0],[0,y1]]],g);
+  fan(o,-bv,y1,1,g);fan(o,-bv,y0,-1,g);return g.done();
+}
+function plane(w,d){
+  const g=new Geo(),x=w/2,z=d/2;
+  const a=g.v(-x,0,-z,0,1,0,0,0),b=g.v(x,0,-z,0,1,0,1,0),c=g.v(x,0,z,0,1,0,1,1),e=g.v(-x,0,z,0,1,0,0,1);
+  g.quad(a,b,c,e);return g.done();
+}
+function sphereM(r,seg=14){
+  const prof=[];for(let k=0;k<=seg;k++){const a=-Math.PI/2+k/seg*Math.PI;prof.push([Math.max(0,r*Math.cos(a)),r*Math.sin(a)])}
+  return lathe(prof,seg*2);
+}
+function torusM(R,r,seg=40,sg=8){
+  const prof=[];for(let k=0;k<=sg;k++){const a=k/sg*Math.PI*2;prof.push([R+r*Math.cos(a),r*Math.sin(a)])}
+  return lathe(prof,seg);
+}
+
+/* ---------- WebGL ---------- */
+const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec2 aT;
+uniform mat4 uM;uniform mat4 uVP;uniform float uOl;uniform vec2 uRes;
+varying vec3 vW;varying vec3 vN;varying vec2 vT;
+void main(){
+  vec4 w=uM*vec4(aP,1.0);
+  vec3 nw=(uM*vec4(aN,0.0)).xyz;
+  vec4 c=uVP*w;
+  if(uOl>0.0){
+    vec2 nc=(uVP*vec4(nw,0.0)).xy;
+    float l=length(nc);nc=l>1e-5?nc/l:vec2(0.0);
+    c.xy+=nc*uOl*2.0/uRes*c.w;
+    c.z+=0.00012*c.w;
+  }
+  vW=w.xyz;vN=nw;vT=aT;gl_Position=c;
+}`;
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec3 vW;varying vec3 vN;varying vec2 vT;
+uniform vec3 uEye;uniform vec3 uL1;uniform vec3 uL2;uniform vec3 uUp;uniform vec3 uCol;uniform vec3 uEmis;uniform vec3 uAcc;
+uniform float uMode;uniform float uAlpha;uniform float uMetal;uniform float uShin;uniform float uClipOn;uniform float uGlow;
+uniform vec4 uClip;uniform sampler2D uTex;
+vec3 env(vec3 r){
+  float h=dot(r,uUp)*.5+.5;
+  vec3 e=mix(vec3(.50,.53,.58),vec3(.96,.98,1.0),smoothstep(.15,.85,h));
+  e+=.85*smoothstep(.72,.96,dot(r,uL1))+.4*smoothstep(.75,.97,dot(r,uL2));
+  return e;
+}
+void main(){
+  if(uClipOn>.5&&dot(vW,uClip.xyz)>uClip.w)discard;
+  if(uMode>.5&&uMode<1.5){gl_FragColor=vec4(uCol,uAlpha);return;}
+  if(uMode>1.5&&uMode<2.5){float d=length(vT-.5)*2.0;gl_FragColor=vec4(.08,.12,.18,uAlpha*(1.0-smoothstep(.0,1.0,d)));return;}
+  if(uMode>2.5){gl_FragColor=vec4(texture2D(uTex,vT).rgb,uAlpha);return;}
+  vec3 V=normalize(uEye-vW);vec3 N=normalize(vN);
+  float fc=dot(N,V);float back=0.0;
+  if(fc<-.05){N=-N;back=1.0;fc=-fc;}
+  float d1=max(dot(N,uL1),0.0),d2=max(dot(N,uL2),0.0);
+  float hemi=.46+.2*dot(N,uUp);
+  vec3 lit=uCol*(hemi+.62*d1+.22*d2);
+  vec3 H=normalize(uL1+V);
+  float sp=pow(max(dot(N,H),0.0),uShin)*(.25+.75*uMetal);
+  vec3 R=reflect(-V,N);
+  float fr=pow(1.0-clamp(fc,0.0,1.0),3.0);
+  vec3 e=env(R);
+  vec3 col=mix(lit,uCol*e*1.05,uMetal*.7)+sp*.5+fr*e*.12;
+  if(back>.5){float g=dot(col,vec3(.33));col=mix(col,vec3(g),.35)*.66;}
+  col=mix(col,uAcc,uGlow*(.30+.5*fr))+uAcc*uGlow*.16;
+  col+=uEmis;
+  gl_FragColor=vec4(min(col,vec3(1.0)),uAlpha);
+}`;
+
+function makeGL(canvas){
+  const gl=canvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true})||canvas.getContext('experimental-webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+  if(!gl)return null;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));
+  gl.bindAttribLocation(pg,0,'aP');gl.bindAttribLocation(pg,1,'aN');gl.bindAttribLocation(pg,2,'aT');
+  gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pg));
+  gl.useProgram(pg);
+  const U={};for(const n of['uM','uVP','uOl','uRes','uEye','uL1','uL2','uUp','uCol','uEmis','uAcc','uMode','uAlpha','uMetal','uShin','uClipOn','uGlow','uClip','uTex'])U[n]=gl.getUniformLocation(pg,n);
+  gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.uniform1i(U.uTex,0);
+  const up=m=>{
+    const mk=(d,t)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b};
+    m.bp=mk(m.p,gl.ARRAY_BUFFER);m.bn=mk(m.n,gl.ARRAY_BUFFER);m.bt=mk(m.t,gl.ARRAY_BUFFER);m.bi=mk(m.i,gl.ELEMENT_ARRAY_BUFFER);m.cnt=m.i.length;return m};
+  const draw=m=>{
+    gl.bindBuffer(gl.ARRAY_BUFFER,m.bp);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,m.bn);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,m.bt);gl.vertexAttribPointer(2,2,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.bi);gl.drawElements(gl.TRIANGLES,m.cnt,gl.UNSIGNED_SHORT,0)};
+  return{gl,U,up,draw,tex};
+}
+
+/* ================= Datos: una sola fuente de verdad ================= */
+const QS=new URLSearchParams(location.search);
+const S={radio:true,ai:true,screen:true,saver:false,vol:.62,voice:false,sound:false,
+  t:0,clock:18*3600+30*60,Ew:1.10,Eb:[.1839,.1839],tscale:240,force:null,hr:72,ev:{voice:0,alert:0,buzz:0}};
+const CAP={w:1.10,b:.1839,wmah:286};          // Wh (reloj ≈ estimación; auricular 49,7 mAh × 3,7 V)
+const WG={carcasa:14.6,pantalla:8.0,placa:5.0,bateria:5.7,motor:2.0,parlante:1.0,mic:.2,antena:.6,sensores:4.6}; // g, suman 41,7
+const WBUD={shell:1.55,tip:.65,driver:1.0,bat:1.1,pcb:.7,mic:.25,sens:.3};                                          // g, suman 5,55
+const WNAME={carcasa:'Carcasa y corona',pantalla:'Pantalla y cristal',placa:'Placa y chips',bateria:'Batería',motor:'Motor háptico',parlante:'Parlante',mic:'Micrófonos',antena:'Antena',sensores:'Sensores y tapa'};
+const WCOL=['#2f4157','#58748f','#7a93a9','#9db0c1','#445c75','#6c8399','#8b9fb1','#b5c3d0','#27384a'];
+const STRAP_G=9.5, WATCH_G=Object.values(WG).reduce((a,b)=>a+b,0), BUD_G=Object.values(WBUD).reduce((a,b)=>a+b,0);
+
+function evAt(t){
+  let voice=0,alert=0,buzz=0;const f=S.force;
+  const env=(p,len)=>sstep(0,.25,p)*(1-sstep(len-.5,len,p));
+  if(f){const p=(t-f.t0)%4;if(p<2.4){if(f.k==='voice')voice=env(p,2.4);else alert=env(p,2.4)}}
+  else{const pv=t%17;if(pv>7&&pv<9.4)voice=env(pv-7,2.4);const pa=t%29;if(pa>19&&pa<21.4)alert=env(pa-19,2.4)}
+  if(alert>0){const p=f?(t-f.t0)%4:(t%29)-19;buzz=alert*(Math.sin(p*2*Math.PI*2.6)>-.2?1:0)}
+  return{voice,alert,buzz};
+}
+function power(){
+  const on=S.radio,ev=S.ev,sv=S.saver;
+  return[
+    {k:'Pantalla OLED',p:S.screen?(sv?45:92):1.5,part:'pantalla'},
+    {k:'Procesador',p:(on?38:6)+(S.screen?8:0),part:'placa'},
+    {k:'IA (chip NPU)',p:S.ai?(sv?38:70):2,part:'placa'},
+    {k:'Códec de audio',p:on?4+9*S.vol:.5,part:'placa'},
+    {k:'Wi-Fi / antena',p:on?(sv?55:85):8,part:'antena'},
+    {k:'Bluetooth',p:on?18:2,part:'antena'},
+    {k:'Sensores',p:sv?4:8,part:'sensores'},
+    {k:'Micrófonos',p:S.ai?2.2+3*ev.voice:.6,part:'mic'},
+    {k:'Motor háptico',p:380*ev.buzz,part:'motor'}
+  ];
+}
+const totalP=r=>r.reduce((a,b)=>a+b.p,0);
+const avgP=r=>r.filter(x=>x.part!=='motor').reduce((a,b)=>a+b.p,0);
+const budP=()=>S.radio?(10+16*S.vol):2.5;                 // mW por auricular (estimación)
+const fmt=(x,d=0)=>x.toFixed(d).replace('.',',');
+const fh=h=>{if(!isFinite(h))return'—';const m=Math.round(h*60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
+
+/* ================= Partes: texto en castellano con voseo ================= */
+const PARTS={
+ carcasa:{name:'Carcasa y correa',sub:'La armadura',grps:['watch','budL'],
+  what:'Es el esqueleto: una caja de aluminio con cristal adelante y una tapa atrás que protege todo lo de adentro del sudor, el polvo y los golpes. La corona (la perillita) y el botón de costado sirven para manejar el reloj. La correa lo sostiene en tu muñeca y deja el sensor pegado a la piel.',
+  role:'Cada auricular también tiene su carcasa: dos cáscaras de plástico, una punta de silicona que se apoya en tu oreja y un tallo donde van los micrófonos.',
+  data:[['Caja','46 × 39 × 9,7 mm'],['Peso de la caja y corona','14,6 g (est.)'],['Correa','≈ 9,5 g']],
+  ask:'¿Por qué conviene que la caja sea liviana si la vas a llevar puesta todo el día?',
+  call:[['ring','Caja de aluminio'],['crown','Corona'],['btn','Botón lateral'],['strapB1','Correa']],
+  callB:[['L_cup','Carcasa del auricular'],['L_tip','Punta de silicona'],['L_stem','Tallo']],
+  live:()=>[['Volumen (corona)',Math.round(S.vol*100)+' %'],['Estado','cerrado y sellado']]},
+ pantalla:{name:'Pantalla',sub:'Cristal protector + panel OLED',grps:['watch'],
+  what:'Cada punto del panel OLED prende su propia luz: por eso el negro es negro de verdad y gasta poco. Arriba va un cristal duro que lo protege, y una capa táctil que siente tu dedo. Acá se ven el nombre de la radio, la onda de sonido y los subtítulos que escribe la IA.',
+  role:'Es la cara de tu radio: te muestra qué suena y, con los subtítulos, te deja seguir lo que dice el locutor aunque haya ruido.',
+  data:[['Tamaño','1,96″ (referencia)'],['Resolución','496 × 416 px'],['Cristal + panel','8,0 g (est.)']],
+  ask:'Si apagás la pantalla, ¿la radio sigue sonando? ¿Cuánta batería ahorrás?',
+  call:[['glass','Cristal protector'],['display','Panel OLED']],
+  live:()=>[['Pantalla',S.screen?'encendida':'apagada'],['Consumo',fmt(power()[0].p,0)+' mW'],['Subtítulos de la IA',S.ai?'activos':'apagados']]},
+ placa:{name:'Cerebro / placa',sub:'Procesador, memoria e IA',grps:['watch','budL'],
+  what:'Una plaquita verde con varios chips. El procesador (SoC) ejecuta todo; la memoria guarda lo que está usando; el chip de IA (NPU) entiende el habla y escribe los subtítulos; el códec de audio convierte números en sonido; y un control de energía reparte la corriente.',
+  role:'Recibe los datos de la radio, los convierte en audio, le pide a la IA los subtítulos y manda el sonido a los auriculares. Todo en una fracción de segundo.',
+  data:[['Placa + chips','5,0 g (est.)'],['Conexión','Bluetooth 5.3'],['IA','corre en el propio reloj']],
+  ask:'¿Qué ventaja tiene que la IA trabaje en el reloj y no en Internet? Pensá en la privacidad y en las zonas sin señal.',
+  call:[['soc','Procesador (SoC)'],['npu','Chip de IA (NPU)'],['mem','Memoria'],['codec','Códec de audio'],['pmic','Control de energía']],
+  callB:[['L_pcb','Placa del auricular']],
+  live:()=>{const r=power();const cpu=S.radio?24+(S.screen?8:0)+Math.round(6*Math.sin(S.t*1.7)):4;
+    return[['Procesador',cpu+' %'],['IA (NPU)',S.ai?(48+Math.round(14*Math.sin(S.t*2.3)))+' %':'0 %'],['Temperatura',fmt(31+(S.radio?4:0)+(S.ai?2.5:0),1)+' °C'],['Retraso de subtítulos',S.ai?'≈ 0,4 s':'—']]}},
+ bateria:{name:'Batería',sub:'La energía',grps:['watch','budL'],
+  what:'Guarda energía química en una celda de ion de litio: la misma tecnología de los celulares, pero mucho más chica. Entrega electricidad a todo lo demás y se recarga apoyando el reloj en su cargador. Cada auricular lleva su propia pila minúscula.',
+  role:'Con la radio y la IA prendidas el reloj gasta bastante: dura unas pocas horas, no días. Por eso hay un modo de ahorro y por eso conviene apagar la pantalla.',
+  data:[['Reloj','≈ 286 mAh · 1,1 Wh (est.)'],['Cada auricular','49,7 mAh'],['Peso batería del reloj','5,7 g (est.)']],
+  ask:'Si la batería rinde 1,1 Wh y el reloj gasta 0,33 W, ¿cuántas horas dura? (Horas = Wh ÷ W.)',
+  call:[['battery','Batería del reloj']],callB:[['L_bat','Pila del auricular']],
+  live:()=>{const pct=S.Ew/CAP.w*100,P=avgP(power());return[['Carga',fmt(pct,0)+' %'],['Queda',fmt(S.Ew/CAP.w*CAP.wmah,0)+' mAh'],['Gasta ahora',fmt(P,0)+' mW'],['Autonomía',fh(S.Ew*1000/P)]]}},
+ camara:{name:'Cámara',sub:'Este reloj no lleva',grps:['watch'],
+  what:'Tu reloj no tiene cámara, y es a propósito: una cámara gastaría batería y lugar, y para escuchar radio no hace falta. Además cuida la privacidad: nadie puede filmar sin que te des cuenta. Lo más parecido a un «ojo» es el sensor óptico de abajo: mira tu piel con luz verde para medir el pulso.',
+  role:'Si quisieras leer un cartel de la radio o un código QR, usarías la cámara del celular. El reloj queda liviano y dura más.',
+  data:[['Cámara','no lleva (decisión de diseño)'],['Lo más parecido','sensor óptico del pulso'],['Luces','4 verdes + 2 infrarrojas']],
+  ask:'¿Qué ganás y qué perdés al sacarle la cámara? Hacé una lista de cada lado.',
+  call:[['ppg','Sensor óptico (no es cámara)']],
+  live:()=>[['Cámara','no hay'],['Sensor óptico',S.screen||true?'midiendo pulso':'—'],['Pulso',S.hr+' lpm']]},
+ mic:{name:'Micrófono',sub:'Tu voz entra',grps:['watch','budL'],
+  what:'Un micrófono MEMS es una membrana diminuta que vibra con el aire y la convierte en una corriente eléctrica. El reloj tiene dos, en el costado de la caja. Cada auricular tiene tres: uno hacia afuera, uno en el tallo y uno hacia adentro para escuchar el ruido y restarlo.',
+  role:'Cuando decís «subí el volumen» o «cambiá de radio», los micrófonos captan tu voz y la IA la convierte en una orden.',
+  data:[['En el reloj','2 micrófonos'],['En cada auricular','3 micrófonos'],['Peso','≈ 0,2 g (reloj)']],
+  ask:'¿Para qué sirven dos micrófonos separados en vez de uno solo? Probá tapar uno y escuchá la diferencia con otro compañero.',
+  call:[['micA','Micrófono 1'],['micB','Micrófono 2'],['portA','Entrada de aire']],
+  callB:[['L_micO','Micrófono exterior'],['L_micS','Micrófono del tallo']],
+  live:()=>{const v=S.ev.voice;return[['Nivel de entrada',fmt(32+34*v+2*Math.sin(S.t*3),0)+' dB'],['Escuchando una orden',v>.05?'sí: «subí el volumen»':'esperando'],['Consumo',fmt(power()[7].p,1)+' mW']]}},
+ parlante:{name:'Parlante',sub:'El sonido sale',grps:['budL','watch'],
+  what:'Una bobina pegada a una membrana se mueve hacia adelante y atrás dentro de un imán, miles de veces por segundo. Al moverse empuja el aire, y ese aire en movimiento es el sonido. Cada auricular tiene su parlante (se llama driver); el reloj tiene uno propio para avisos sin auriculares.',
+  role:'Es el último paso de la cadena: transforma los datos que llegaron por Internet en la voz del locutor, adentro de tu oreja.',
+  data:[['Driver','1 por auricular'],['Parlante del reloj','≈ 1,0 g (est.)'],['Conexión','Bluetooth 5.3']],
+  ask:'Si la membrana vibra más rápido, ¿el sonido se vuelve más agudo o más grave?',
+  call:[['spk','Parlante del reloj'],['grill0','Salida de sonido']],callB:[['L_drv','Driver (bobina e imán)'],['L_mem','Membrana']],
+  live:()=>[['Volumen',Math.round(S.vol*100)+' %'],['Parlante del reloj','en silencio (suena en los auris.)'],['Cada auricular',S.radio?fmt(budP(),0)+' mW':'0 mW']]},
+ motor:{name:'Motor háptico',sub:'Vibra y avisa',grps:['watch'],
+  what:'No gira: es una masa que un electroimán sacude de lado a lado, a unas 170 veces por segundo, para darte un golpecito en la muñeca. «Háptico» quiere decir «del tacto».',
+  role:'Te avisa cuando la radio emite un aviso importante de la comunidad, sin que tengas que mirar ni escuchar. Ideal si hay mucho ruido.',
+  data:[['Frecuencia','≈ 170 Hz (típica)'],['Peso','2,0 g (est.)'],['Consumo en el aviso','≈ 380 mW por instantes']],
+  ask:'¿En qué situaciones preferirías una vibración antes que un sonido?',
+  call:[['haptic','Masa vibradora']],
+  live:()=>[['Vibración',S.ev.buzz>.05?'170 Hz':'quieto'],['Consumo',fmt(power()[8].p,0)+' mW'],['Último aviso',S.ev.alert>.05?'recibiendo…':'esperando']]},
+ sensores:{name:'Sensores',sub:'Los sentidos del reloj',grps:['watch','budL'],
+  what:'El sensor óptico manda luz verde a tu piel y mide cuánta vuelve: así cuenta el pulso. El acelerómetro y el giroscopio sienten cuándo levantás la muñeca. El barómetro mide la presión del aire. Los auriculares tienen un sensor que detecta si están en tu oreja.',
+  role:'Levantás la muñeca y la pantalla se prende sola; sacás un auricular y la radio se pausa. Menos toques, más batería.',
+  data:[['Pulso','luz verde (PPG)'],['Movimiento','acelerómetro + giroscopio'],['Presión','barómetro']],
+  ask:'¿Qué otro dato de tu cuerpo o de tu entorno podría usar una radio comunitaria?',
+  call:[['ppg','Pulso (luz verde)'],['imu','Acelerómetro + giroscopio'],['baro','Barómetro']],callB:[['L_sens','Sensor de oreja']],
+  live:()=>[['Pulso',S.hr+' lpm'],['Muñeca levantada',S.screen?'sí':'no'],['Auriculares en la oreja','sí (ambos)'],['Consumo',fmt(power()[6].p,0)+' mW']]},
+ antena:{name:'Antena',sub:'Wi-Fi y Bluetooth',grps:['watch'],
+  what:'La antena es un alambre de cobre con forma de marco que capta y emite ondas de radio de 2,4 y 5 GHz. Por ahí entran los paquetes de datos de tu radio y por ahí mismo sale el audio hacia los auriculares por Bluetooth.',
+  role:'Sin antena no hay radio: es la puerta de entrada de la información. Si no hay Wi-Fi, el reloj puede usar el celular como puente.',
+  data:[['Wi-Fi','doble banda (2,4 y 5 GHz)'],['Bluetooth','5.3'],['Peso','0,6 g (est.)']],
+  ask:'¿Qué pasa con la radio si te alejás del Wi-Fi? ¿Qué otras formas hay de recibirla?',
+  call:[['ant','Antena (marco de cobre)'],['rf','Chip de radio']],
+  live:()=>{const on=S.radio;return[['Señal Wi-Fi',on?fmt(-58+3*Math.sin(S.t*.9),0)+' dBm':'—'],['Datos de la radio',on?'≈ 96 kbps':'0'],['Bluetooth',on?'conectado a 2 auriculares':'sin audio'],['Consumo',fmt(power()[4].p+power()[5].p,0)+' mW']]}},
+ reloj:{name:'Reloj completo',sub:'Todas las piezas del reloj',grps:['watch'],
+  what:'Más de cuarenta piezas apiladas en menos de un centímetro de espesor: cristal, pantalla, antena, placa, batería, motor, parlante, micrófonos y sensores. Probá el botón «Desarmado» y movés el deslizador para separarlas.',
+  role:'Cada pieza hace una tarea y le pasa el resultado a la siguiente: como una cadena de trabajo en una cooperativa.',
+  data:[['Caja','46 × 39 × 9,7 mm'],['Peso sin correa','41,7 g'],['Con correa','51,2 g']],
+  ask:'Elegí una pieza y explicá qué pasaría con la radio si faltara.',call:[],live:()=>[['Consumo total',fmt(avgP(power()),0)+' mW']]},
+ auris:{name:'Auriculares',sub:'El sonido llega a tu oído',grps:['budL'],
+  what:'Dos auriculares inalámbricos. Cada uno es una mini computadora: tiene pila, placa, tres micrófonos, un sensor de oreja y el parlante. Reciben el audio del reloj por Bluetooth y lo reproducen sin ningún cable.',
+  role:'Son la «respuesta» del objeto: lo que la radio y la IA procesaron termina convertido en sonido dentro de tu oreja.',
+  data:[['Tamaño','30,9 × 19,2 × 27 mm'],['Peso','5,55 g cada uno'],['Pila','49,7 mAh cada uno']],
+  ask:'¿Por qué usar dos auriculares chicos en vez de uno grande? Pensá en el peso y en el sonido estéreo.',
+  call:[],callB:[['L_cup','Carcasa'],['L_drv','Driver'],['L_bat','Pila'],['L_pcb','Placa'],['L_micO','Micrófono'],['L_sens','Sensor de oreja']],
+  live:()=>{const pct=S.Eb[0]/CAP.b*100;return[['Pila',fmt(pct,0)+' %'],['Autonomía',fh(S.Eb[0]*1000/budP())],['Audio',S.radio?'recibiendo radio':'en silencio']]}}
+};
+const PORDER=['carcasa','pantalla','placa','bateria','camara','mic','parlante','motor','sensores','antena'];
+const PIN={carcasa:'crown',pantalla:'display',placa:'soc',bateria:'battery',camara:'ppg',mic:'micA',parlante:'spk',motor:'haptic',sensores:'imu',antena:'ant'};
+
+/* ================= Escenario 3D ================= */
+const canvas=$('#gl'),stage=$('#stage');
+let GLX=null;
+try{GLX=makeGL(canvas)}catch(e){console.error(e)}
+if(!GLX){$('#nogl').style.display='grid';throw new Error('sin WebGL')}
+const{gl,U,up,draw}=GLX;
+const MESH=new Map();
+const mesh=(key,fn)=>{if(!MESH.has(key))MESH.set(key,up(fn()));return MESH.get(key)};
+const items=[],byId={};
+const WLD=hex('#14202e'),ACC=hex('#ff5a1f');
+function A(o){
+  const it=Object.assign({pos:[0,0,0],rot:[0,0,0],ex:[0,0,0],col:'#cccccc',metal:0,shin:24,alpha:1,emis:null,ol:1.5,kind:'solid',f:0,g:0,dp:[0,0,0],grp:'watch',part:'carcasa',sp:0,M:null},o);
+  if(typeof it.col==='string')it.col=hex(it.col);
+  it.L=M4.comp(it.pos,it.rot);items.push(it);if(it.id)byId[it.id]=it;return it;
+}
+const W=39,L=46;
+/* ---- carcasa del reloj ---- */
+const ringO=rrOutline(W,L,9.5,10);
+A({id:'ring',part:'carcasa',mesh:mesh('ring',()=>sweep(ringO,[[[-.5,-4.4],[0,-3.9],[0,3.9],[-.5,4.4]],[[-.5,4.4],[-1.4,4.4]],[[-1.4,4.4],[-1.4,-4.4]],[[-1.4,-4.4],[-.5,-4.4]]]).done()),col:'#cfd5dc',metal:.7,shin:70,ol:1.7});
+A({id:'crown',part:'carcasa',mesh:mesh('crown',()=>{const g=new Geo(),o=gearOutline(3.3,18,.28);sweep(o,[[[0,-1.7],[0,1.7]]],g);fan(o,0,1.7,1,g);fan(o,0,-1.7,-1,g);return g.done()}),pos:[W/2+1.3,.8,-6],rot:[0,0,-90],col:'#b9c0c8',metal:.7,shin:50,ex:[10,0,0],ol:1.3});
+A({id:'btn',part:'carcasa',mesh:mesh('btn',()=>roundedBox(1.9,1.1,8,.5,2)),pos:[W/2+.35,-.4,8],col:'#b9c0c8',metal:.6,ex:[8,0,0],ol:1.2});
+for(const sg of[-1,1]){let y=-.9,z=sg*22.6,ang=4*D2R;
+  for(let k=0;k<6;k++){const len=9,dy=-Math.sin(ang),dz=sg*Math.cos(ang);
+    A({id:'strap'+(sg<0?'T':'B')+k,part:'carcasa',mesh:mesh('strap',()=>roundedBox(21.5,2.4,9.4,1,2)),pos:[0,y+dy*len/2,z+dz*len/2],rot:[sg*ang/D2R,0,0],col:'#3b4149',shin:14,ex:[0,0,sg*17],ol:1.4});
+    y+=dy*len;z+=dz*len;ang+=13*D2R}}
+/* ---- pantalla ---- */
+A({id:'glass',part:'pantalla',kind:'glass',mesh:mesh('glass',()=>slab(W-.8,L-.8,9.1,4.4,5.2,.35)),col:'#d6e4ef',metal:.15,shin:140,alpha:.17,ol:0,ex:[0,50,0]});
+A({id:'display',part:'pantalla',mesh:mesh('disp',()=>slab(W-2.4,L-2.4,8.6,3.5,3.95,.1)),col:'#07080b',shin:60,ex:[0,38,0],ol:1.3});
+A({id:'screen',part:'pantalla',kind:'screen',mesh:mesh('scr',()=>plane(35,41.7)),pos:[0,4.0,0],ex:[0,38,0],ol:0});
+/* ---- antena ---- */
+const antO=rrOutline(W-4.2,L-4.2,7.3,8);
+A({id:'ant',part:'antena',mesh:mesh('ant',()=>sweep(antO,[[[0,2.8],[0,3.1]],[[0,3.1],[-.8,3.1]],[[-.8,3.1],[-.8,2.8]],[[-.8,2.8],[0,2.8]]]).done()),col:'#d27a43',metal:.8,shin:50,ex:[0,27,0],ol:1.3});
+/* ---- placa y chips ---- */
+const BX=26;
+A({id:'board',part:'placa',mesh:mesh('board',()=>slab(W-4.4,L-4.4,6.5,.5,1.5,.1)),col:'#1d6a4e',metal:.1,shin:30,ex:[0,15,0],ol:1.3});
+const chips=[];
+function chip(id,part,w,d,h,x,z,col,metal=.3,ol=1.1){chips.push([x,z,w,d]);
+  A({id,part,mesh:mesh('c'+w+d+h,()=>roundedBox(w,h,d,.35,2)),pos:[x,1.5+h/2,z],col,metal,shin:40,ex:[0,15,0],ol})}
+chip('soc','placa',8,8,.9,-4,-7,'#7c8693',.8,1.3);
+chip('npu','placa',5.6,5.6,.8,6.5,-9.5,'#1a1d23',.4);
+chip('mem','placa',7,6,.8,-7,4,'#262b33');
+chip('codec','placa',4.6,4.6,.7,7,3.5,'#2f3640');
+chip('pmic','placa',5,4,.7,8,12.5,'#2a3038');
+chip('rf','antena',6,5,.7,-9,-15,'#2f3640');
+chip('imu','sensores',3,3,.7,-13.2,-1.5,'#4a5360');
+chip('baro','sensores',2.6,2.6,.9,12.5,-16,'#9aa5b1',.7);
+{const r=rng(7);let n=0,tries=0;while(n<24&&tries++<400){const x=(r()*2-1)*15.2,z=(r()*2-1)*18.4,w=.8+r()*.5,d=.5+r()*.5;
+  if(chips.some(c=>Math.abs(x-c[0])<(c[2]+w)/2+1.2&&Math.abs(z-c[1])<(c[3]+d)/2+1.2))continue;
+  chips.push([x,z,w,d]);n++;
+  A({part:'placa',mesh:mesh('cap'+n%3,()=>roundedBox(w,.45,d,.15,1)),pos:[x,1.72,z],col:n%2?'#cbb78a':'#3a3f48',metal:.4,ex:[0,15,0],ol:0})}}
+/* ---- batería, motor, parlante, micrófonos ---- */
+A({id:'battery',part:'bateria',mesh:mesh('bat',()=>slab(21,30,2.6,-3.1,-.1,.35)),pos:[6,0,-1],col:'#b4c7da',metal:.25,shin:40,ex:[0,-13,0],ol:1.5});
+A({part:'bateria',mesh:mesh('batl',()=>slab(15,20,1.4,-.1,.12,.1)),pos:[6,0,-1],col:'#e7edf3',shin:10,ex:[0,-13,0],ol:0});
+A({part:'bateria',mesh:mesh('btab',()=>roundedBox(6,.5,3.2,.2,1)),pos:[6,-1.6,-16.9],col:'#d9a24a',metal:.7,ex:[0,-13,0],ol:1});
+A({id:'haptic',part:'motor',mesh:mesh('hap',()=>slab(9,24,1.8,-3.1,-.1,.35)),pos:[-11,0,-1],col:'#9fa6b0',metal:.7,shin:50,ex:[0,-13,0],ol:1.5});
+A({part:'motor',mesh:mesh('hapc',()=>slab(7,20,1.2,-.1,.2,.1)),pos:[-11,0,-1],col:'#4a525d',metal:.4,ex:[0,-13,0],ol:0});
+A({id:'spk',part:'parlante',mesh:mesh('spk',()=>roundedBox(9,2.8,9,1,2)),pos:[-10,-1.6,16.5],col:'#3f4752',metal:.4,ex:[0,-13,0],ol:1.4});
+A({id:'spkm',part:'parlante',mesh:mesh('spkm',()=>lathe([[0,-.15],[3.2,-.15],[3.2,0],[2.6,.3],[0,.4]],24)),pos:[-10,.05,16.5],col:'#e4d9bb',shin:20,ex:[0,-13,0],ol:0});
+for(const[id,z]of[['micA',-12],['micB',10]])
+  A({id,part:'mic',mesh:mesh('mic',()=>lathe([[0,-.6],[1.2,-.6],[1.2,-.6],[1.2,.6],[1.2,.6],[.5,.6],[.5,.3],[0,.3]],18)),pos:[-17.3,-1,z],col:'#c6ccd3',metal:.8,ex:[0,-6,0],ol:1.1});
+for(const[id,z]of[['portA',-12],['portB',10]])
+  A({id,part:'mic',mesh:mesh('port',()=>lathe([[0,-.05],[.9,-.05],[.9,.12],[0,.12]],14)),pos:[-19.55,-1,z],rot:[0,0,90],col:'#0b0c0f',ol:0});
+for(let i=0;i<3;i++)
+  A({id:'grill'+i,part:'parlante',mesh:mesh('grill',()=>lathe([[0,-.05],[.55,-.05],[.55,.12],[0,.12]],12)),pos:[-12+i*2.2,-1.6,23.05],rot:[90,0,0],col:'#0b0c0f',ol:0});
+/* ---- sensores (tapa trasera) ---- */
+A({id:'plate',part:'sensores',mesh:mesh('plate',()=>slab(W-6,L-6,7.8,-5.1,-4.4,.25)),col:'#1a1d22',metal:.3,shin:90,ex:[0,-28,0],ol:1.5});
+A({id:'ppg',part:'sensores',opt:true,mesh:mesh('ppgl',()=>lathe([[0,-.28],[3.6,-.28],[3.6,-.28],[3.6,0],[0,.1]],26)),pos:[0,-5.1,0],col:'#050607',shin:140,ex:[0,-28,0],ol:1});
+[[6.7,0],[-6.7,0],[0,6.7],[0,-6.7]].forEach(([x,z],i)=>A({id:'led'+i,part:'sensores',opt:true,mesh:mesh('led',()=>lathe([[0,-.22],[1.3,-.22],[1.3,0],[0,.05]],14)),pos:[x,-5.1,z],col:'#0c2216',ex:[0,-28,0],ol:0,em:()=>{const p=Math.pow(Math.max(0,Math.sin(S.t*2*Math.PI*(S.hr/60))),6);return[.1*(.3+p),.9*(.25+.75*p),.35*(.3+p)]}}));
+[[4.8,4.8],[-4.8,-4.8]].forEach(([x,z],i)=>A({id:'ir'+i,part:'sensores',opt:true,mesh:mesh('led',()=>lathe([[0,-.22],[1.3,-.22],[1.3,0],[0,.05]],14)),pos:[x,-5.1,z],col:'#2a0b0b',ex:[0,-28,0],ol:0,em:()=>[.45,.04,.04]}));
+/* ---- auriculares (marco local: eje hacia el oído = +x, tallo hacia −y) ---- */
+function bud(P,col){
+  const g=P==='L'?'budL':'budR',k=P+'_';const ex=(x,y,z)=>[x,y,z];
+  const white='#f3f4f6',tipc='#e6e9ed';
+  A({id:k+'cup',grp:g,part:'carcasa',mesh:mesh('bcup',()=>lathe([[0,-9.8],[2.6,-9.55],[5.2,-8.6],[7.2,-6.6],[8.3,-3.6],[8.6,-.5],[8.6,1.4],[8.2,3]],30,1.12)),rot:[0,0,-90],col:white,shin:110,metal:.05,ex:ex(-17,0,0),ol:1.6});
+  A({id:k+'tip',grp:g,part:'carcasa',mesh:mesh('btip',()=>lathe([[8,3],[7.7,4.4],[6.6,6.2],[5,7.8],[3.9,9],[3.5,10.5],[3.5,13],[3.9,14],[3.2,14.4],[2.4,14.4]],28,1.08)),rot:[0,0,-90],col:tipc,shin:8,ex:ex(21,0,0),ol:1.5});
+  A({id:k+'stem',grp:g,part:'carcasa',mesh:mesh('bstem',()=>lathe([[2.5,-5],[2.6,-6],[2.6,-19.5],[2.2,-21.2],[1.2,-21.9],[0,-22]],22)),pos:[-3.2,0,0],col:white,shin:110,metal:.05,ex:ex(0,0,15),ol:1.5});
+  A({id:k+'drv',grp:g,part:'parlante',mesh:mesh('bdrv',()=>lathe([[0,-2.5],[4.6,-2.5],[4.6,-2.5],[4.6,-.5],[5.6,-.5],[5.6,.8],[5.6,.8],[4.8,.8],[0,.8]],26)),rot:[0,0,-90],col:'#2c3239',metal:.6,shin:50,ex:ex(7,0,0),ol:1.3});
+  A({id:k+'mem',grp:g,part:'parlante',mesh:mesh('bmem',()=>lathe([[0,.8],[4.8,.8],[4.6,1.3],[0,1.6]],26)),rot:[0,0,-90],col:'#eadfc4',shin:30,ex:ex(7,0,0),ol:0});
+  A({id:k+'bat',grp:g,part:'bateria',mesh:mesh('bbat',()=>lathe([[0,-1.5],[3.5,-1.5],[3.5,-1.5],[3.5,1.5],[3.5,1.5],[0,1.5]],24)),pos:[-5,.6,0],rot:[0,0,-90],col:'#c9ced4',metal:.8,shin:60,ex:ex(-8,0,0),ol:1.3});
+  A({id:k+'pcb',grp:g,part:'placa',mesh:mesh('bpcb',()=>roundedBox(1,13,4,.3,1)),pos:[-3.2,-14,0],col:'#1d6a4e',ex:ex(0,0,0),ol:1.2});
+  A({grp:g,part:'placa',mesh:mesh('bchip',()=>roundedBox(.5,2.6,2.6,.2,1)),pos:[-2.5,-11,0],col:'#1a1d23',ol:0.8});
+  A({grp:g,part:'sensores',mesh:mesh('bacc',()=>roundedBox(.5,1.5,1.5,.15,1)),pos:[-2.5,-16.5,0],col:'#4a5360',ol:0});
+  A({id:k+'micO',grp:g,part:'mic',mesh:mesh('bmicp',()=>lathe([[0,-.05],[.8,-.05],[.8,.15],[0,.15]],14)),pos:[-5,8.6,0],col:'#0b0c0f',ex:ex(-17,0,0),ol:0});
+  A({grp:g,part:'mic',mesh:mesh('bmicm',()=>lathe([[0,-.5],[1,-.5],[1,.5],[0,.5]],14)),pos:[-5,6.9,0],col:'#c6ccd3',metal:.8,ol:0.9});
+  A({id:k+'micS',grp:g,part:'mic',mesh:mesh('bmicp',()=>lathe([[0,-.05],[.8,-.05],[.8,.15],[0,.15]],14)),pos:[-3.2,-19.8,2.62],rot:[90,0,0],col:'#0b0c0f',ex:ex(0,0,15),ol:0});
+  A({grp:g,part:'mic',mesh:mesh('bmicm',()=>lathe([[0,-.5],[1,-.5],[1,.5],[0,.5]],14)),pos:[-3.2,-19.8,1.3],rot:[90,0,0],col:'#c6ccd3',metal:.8,ol:0.9});
+  A({id:k+'sens',grp:g,part:'sensores',mesh:mesh('bsens',()=>lathe([[0,-.1],[1.4,-.1],[1.4,.15],[0,.15]],16)),pos:[3.05,-4.8,0],rot:[0,0,-90],col:'#3a0f0f',ex:ex(21,0,0),ol:0,em:()=>[.4,.05,.05]});
+}
+bud('L');bud('R');
+for(const it of items)if(it.grp==='budR')it.ex=it.ex.slice();
+const SHAKE=[1,0];
+const MESH_RING=up(torusM(5.4,.28,36,6)),MESH_SPH=up(sphereM(1,9)),MESH_FLOOR=up(plane(1,1));
+const SC=document.createElement('canvas');SC.width=416;SC.height=496;const sx=SC.getContext('2d');
+
+/* ---------- cámara ---------- */
+const VIEWS={frente:{yaw:0,pitch:3,dist:320,t:[0,-2,6]},tres:{yaw:30,pitch:14,dist:365,t:[0,-2,6]},lado:{yaw:90,pitch:3,dist:335,t:[0,-2,6]},
+  arriba:{yaw:0,pitch:80,dist:335,t:[0,-2,6]},muneca:{yaw:6,pitch:38,dist:150,t:[0,-2,0]},oido:{yaw:-24,pitch:12,dist:108,t:[-74,-8,5]},
+  desarmado:{yaw:52,pitch:13,dist:430,t:[0,0,22]}};
+const cam={yaw:30,pitch:14,dist:365,t:[0,-2,6]},camT={yaw:30,pitch:14,dist:365,t:[0,-2,6]};
+let camName='tres';
+function camTo(n){const v=VIEWS[n];if(!v)return;camName=n;camT.yaw=v.yaw;camT.pitch=v.pitch;camT.dist=v.dist;camT.t=v.t.slice();mark('#sgCam',n)}
+function mark(sel,v){$$(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(v)))}
+const ex={k:0,T:0};
+const cut={mode:'off',pos:0};
+const UI={pins:true,dims:false,sel:null,fg:'watch',tab:'consumo'};
+let Q=QS.has('q')?+QS.get('q'):2;const Qfix=QS.has('q');
+const QN=['Baja','Media','Alta'];
+
+/* ---------- matrices de grupos y flujo de datos ---------- */
+const GM={};
+function groups(t,e){
+  const ev=S.ev;
+  const bw=Math.sin(t*.9)*.9,bl=Math.sin(t*.8+1)*1.2,br=Math.sin(t*.8+2.4)*1.2;
+  const jit=ev.buzz*Math.sin(t*95)*.02,jx=ev.buzz*Math.sin(t*83)*.5;
+  GM.watch=M4.mul(M4.mul(M4.tr(jx,bw,0),M4.rz(jit)),M4.mul(M4.ry(Math.sin(t*.45)*.035),M4.rx(Math.PI/2)));
+  GM.budL=M4.mul(M4.tr(-78,-6+bl,4),M4.ry(-30*D2R));
+  GM.budR=M4.mul(M4.tr(78,-6+br,4),M4.ry(210*D2R));
+}
+const exE=k=>k*k*(3-2*k);
+function pos(id){const m=byId[id].M;return[m[12],m[13],m[14]]}
+const FLOWS=[
+  {id:'in',pts:['ant','soc','npu','codec'],parts:['antena','placa','parlante']},
+  {id:'oL',pts:['codec','ant','L_drv'],arc:1,parts:['placa','parlante','antena']},
+  {id:'oR',pts:['codec','ant','R_drv'],arc:1,parts:['placa','parlante','antena']},
+  {id:'voz',pts:['micA','soc','npu'],parts:['mic','placa'],ev:'voice'},
+  {id:'ala',pts:['soc','haptic'],parts:['motor','placa'],ev:'alert'}
+];
+function flowPath(f){
+  const pts=[];
+  for(let i=0;i<f.pts.length;i++){
+    const p=pos(f.pts[i]);
+    if(f.arc&&i===f.pts.length-1){const a=pts[pts.length-1];for(let s=1;s<=10;s++){const u=s/10;pts.push([lerp(a[0],p[0],u),lerp(a[1],p[1],u)+Math.sin(u*Math.PI)*22,lerp(a[2],p[2],u)+Math.sin(u*Math.PI)*60])}}
+    else pts.push(p);
+  }
+  return pts;
+}
+
+/* ---------- pantalla del reloj (textura) ---------- */
+const SUBS=['Buenas tardes, están escuchando Radio Comunitaria, la voz del barrio.','Hoy hay feria de productores en la plaza, desde las nueve de la mañana.','Recordá llevar tus bolsas: cuidar el ambiente es cosa de todos.','Y ahora, un chamamé para acompañar la tarde.'];
+function subAt(t){
+  const lens=SUBS.map(s=>s.length/17+2.6),tot=lens.reduce((a,b)=>a+b,0);let u=t%tot,i=0;
+  while(u>lens[i]){u-=lens[i];i++}
+  const hist=[];for(let j=Math.max(0,i-1);j<i;j++)hist.push(SUBS[j]);
+  return{prev:hist,cur:SUBS[i].slice(0,Math.floor(u*17))};
+}
+function wrap(ctx,txt,maxw){const w=txt.split(' '),out=[];let l='';for(const x of w){const t=l?l+' '+x:x;if(ctx.measureText(t).width>maxw&&l){out.push(l);l=x}else l=t}if(l)out.push(l);return out}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function drawScreen(t){
+  const c=sx,w=416,h=496,ev=S.ev,acc='#ff5a1f';
+  c.fillStyle='#000';c.fillRect(0,0,w,h);
+  const secs=S.clock,hh=Math.floor(secs/3600)%24,mm=Math.floor(secs/60)%60,tm=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+  if(!S.screen){c.fillStyle='#3a3f46';c.font='600 56px system-ui,sans-serif';c.textAlign='center';c.fillText(tm,w/2,h/2+10);c.font='500 20px system-ui,sans-serif';c.fillText('pantalla apagada',w/2,h/2+46);c.textAlign='left';return}
+  c.textAlign='left';c.fillStyle='#fff';c.font='700 30px system-ui,sans-serif';c.fillText(tm,24,52);
+  const pct=Math.round(S.Ew/CAP.w*100);c.font='600 22px system-ui,sans-serif';c.textAlign='right';c.fillStyle=pct<20?acc:'#9aa6b2';c.fillText(pct+' %',w-24,50);c.textAlign='left';
+  c.fillStyle='#e9eef3';c.font='700 27px system-ui,sans-serif';c.fillText('Radio Comunitaria',24,98);
+  c.fillStyle=S.radio?acc:'#5b6672';c.beginPath();c.arc(30,126,7+(S.radio?1.5*Math.sin(t*5):0),0,7);c.fill();
+  c.fillStyle='#aab5c0';c.font='600 19px system-ui,sans-serif';c.fillText(S.radio?'EN VIVO · por Internet':'en pausa',46,133);
+  const nb=22,bw=(w-48)/nb;
+  for(let i=0;i<nb;i++){
+    const a=S.radio?(.22+.78*Math.abs(Math.sin(t*3.1+i*.7)*Math.sin(t*1.7+i*.31)+.15*Math.sin(t*7+i)))*(.35+.65*S.vol):.04;
+    const bh=Math.max(4,a*96);c.fillStyle=a>.8?acc:'#e9eef3';rr(c,24+i*bw+1.5,238-bh,bw-5,bh,3);c.fill()}
+  c.fillStyle='#14181d';rr(c,16,258,w-32,150,16);c.fill();
+  c.fillStyle=S.ai?acc:'#5b6672';c.beginPath();c.arc(36,281,5,0,7);c.fill();
+  c.fillStyle='#8996a3';c.font='700 14px system-ui,sans-serif';c.fillText(S.ai?'IA · SUBTÍTULOS EN VIVO':'IA APAGADA',48,286);
+  if(S.ai&&S.radio){const s=subAt(t);c.font='600 22px system-ui,sans-serif';
+    const lines=[];s.prev.forEach(p=>wrap(c,p,w-64).forEach(l=>lines.push([l,'#6b7885'])));wrap(c,s.cur,w-64).forEach(l=>lines.push([l,'#fff']));
+    const show=lines.slice(-3);show.forEach((l,i)=>{c.fillStyle=l[1];c.fillText(l[0],30,318+i*29)})}
+  else{c.fillStyle='#5b6672';c.font='600 20px system-ui,sans-serif';c.fillText(S.radio?'Prendé la IA para ver subtítulos':'La radio está en pausa',30,330)}
+  c.fillStyle='#e9eef3';c.beginPath();if(S.radio){c.fillRect(w/2-14,432,9,32);c.fillRect(w/2+5,432,9,32)}else{c.moveTo(w/2-12,432);c.lineTo(w/2+16,448);c.lineTo(w/2-12,464);c.closePath();c.fill()}
+  c.fill();c.fillStyle='#8996a3';c.font='700 18px system-ui,sans-serif';c.fillText('◀◀',48,458);c.textAlign='right';c.fillText('▶▶',w-48,458);
+  c.textAlign='left';c.fillStyle='#2f9e72';c.font='600 15px system-ui,sans-serif';c.fillText(S.radio?'auris ●':'',24,486);
+  if(ev.alert>.02){c.globalAlpha=Math.min(1,ev.alert*1.4);c.fillStyle=acc;rr(c,12,12,w-24,96,16);c.fill();c.fillStyle='#fff';c.font='800 21px system-ui,sans-serif';c.fillText('AVISO DE LA COMUNIDAD',28,48);c.font='600 21px system-ui,sans-serif';c.fillText('Mañana, reunión vecinal 18 h',28,84);c.globalAlpha=1}
+  if(ev.voice>.02){c.globalAlpha=Math.min(1,ev.voice*1.4);c.fillStyle='rgba(0,0,0,.84)';c.fillRect(0,0,w,h);
+    c.strokeStyle=acc;c.lineWidth=4;for(let i=0;i<3;i++){c.globalAlpha=ev.voice*(1-((t*.9+i/3)%1));c.beginPath();c.arc(w/2,200,30+((t*.9+i/3)%1)*70,0,7);c.stroke()}
+    c.globalAlpha=Math.min(1,ev.voice*1.4);c.fillStyle='#fff';rr(c,w/2-13,172,26,40,13);c.fill();c.fillRect(w/2-2,214,4,16);
+    c.textAlign='center';c.font='700 26px system-ui,sans-serif';c.fillText('Te escucho…',w/2,320);c.fillStyle=acc;c.font='600 24px system-ui,sans-serif';c.fillText('«Subí el volumen»',w/2,362);c.textAlign='left';c.globalAlpha=1}
+}
+
+/* ---------- audio de ejemplo (WebAudio, sin archivos) ---------- */
+const AU={ctx:null,tm:null,nx:0,bar:0};
+const mtof=n=>440*Math.pow(2,(n-69)/12);
+const CH=[[48,[60,64,67]],[53,[60,65,69]],[55,[59,62,67]],[48,[60,64,67]]];
+function note(f,t0,d,type,vol,lp){const c=AU.ctx,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();
+  o.type=type;o2.type=type;o.frequency.value=f;o2.frequency.value=f*1.006;fl.type='lowpass';fl.frequency.value=lp;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.015);g.gain.exponentialRampToValueAtTime(.0008,t0+d);
+  o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(AU.out);o.start(t0);o2.start(t0);o.stop(t0+d+.05);o2.stop(t0+d+.05)}
+function auSched(){
+  const c=AU.ctx;if(!c)return;AU.out.gain.value=.16*S.vol*(S.radio?1:0);
+  while(AU.nx<c.currentTime+.4){const e=.17,[b,ch]=CH[AU.bar%4],t=AU.nx;
+    note(mtof(b),t,e*2.6,'triangle',.9,500);note(mtof(b),t+3*e,e*2,'triangle',.7,500);
+    [1,2,4,5].forEach(i=>note(mtof(ch[i%3]-(i>2?0:12)),t+i*e,e*1.1,'sawtooth',.32,1700));
+    const mel=[0,2,1,2,0,1];[0,2,3,5].forEach((i,j)=>note(mtof(ch[mel[i]%3]+12),t+i*e,e*1.6,'sawtooth',.5,2400));
+    AU.nx+=6*e;AU.bar++}
+}
+function auOn(on){
+  if(on){if(!AU.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;AU.ctx=new C();AU.out=AU.ctx.createGain();const bp=AU.ctx.createBiquadFilter();bp.type='lowpass';bp.frequency.value=4200;AU.out.connect(bp);bp.connect(AU.ctx.destination)}
+    AU.ctx.resume();AU.nx=AU.ctx.currentTime+.1;clearInterval(AU.tm);AU.tm=setInterval(auSched,120);auSched()}
+  else{clearInterval(AU.tm);if(AU.out)AU.out.gain.value=0}
+  return true;
+}
+function buzzSound(){if(!S.sound||!AU.ctx)return;const c=AU.ctx,t=c.currentTime;for(let i=0;i<3;i++){const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=170;g.gain.setValueAtTime(0,t+i*.38);g.gain.linearRampToValueAtTime(.07,t+i*.38+.02);g.gain.setValueAtTime(.07,t+i*.38+.2);g.gain.linearRampToValueAtTime(0,t+i*.38+.24);o.connect(g);g.connect(AU.ctx.destination);o.start(t+i*.38);o.stop(t+i*.38+.26)}}
+
+/* ---------- voz (síntesis del navegador, si hay voz en castellano) ---------- */
+let VOICE=null;
+function pickVoice(){const vs=window.speechSynthesis?speechSynthesis.getVoices():[];VOICE=vs.find(v=>/es[-_]AR/i.test(v.lang))||vs.find(v=>/es[-_](419|US|MX)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(txt,done){
+  if(!S.voice||!window.speechSynthesis||!VOICE){done&&done(false);return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.voice=VOICE;u.lang=VOICE.lang;u.rate=.98;let fin=false;const end=()=>{if(!fin){fin=true;done&&done(true)}};u.onend=end;u.onerror=end;speechSynthesis.speak(u);setTimeout(end,txt.length*95+3500)}catch(e){done&&done(false)}
+}
+
+/* ================= Selección, cámara y explosión ================= */
+const matches=(i,sel)=>sel==='reloj'?i.grp==='watch':sel==='auris'?i.grp!=='watch':sel==='camara'?!!i.opt:i.part===sel;
+groups(0,0);
+VIEWS.corteX={yaw:68,pitch:7,dist:175,t:[0,-1,0]};VIEWS.corteY={yaw:0,pitch:78,dist:200,t:[0,-1,0]};
+function setEx(v,quiet){ex.T=clamp(v,0,1);$('#rgEx').value=Math.round(ex.T*100);$('#ouEx').textContent=Math.round(ex.T*100)+' %';mark('#sgEx',ex.T<.02?0:ex.T>.98?1:'')}
+function setCut(mode,pos,keep){
+  cut.mode=mode;if(pos!=null)cut.pos=pos;mark('#sgCut',mode);$('#rgCut').value=cut.pos;$('#ouCut').textContent=Math.round(cut.pos)+' mm';
+  if(mode!=='off'&&!keep){setEx(0);camTo(mode==='x'?'corteX':'corteY')}
+}
+function focusCam(){
+  const sel=UI.sel;if(!sel)return;
+  if(sel==='auris'){camT.t=[0,-4,4];camT.dist=335;camT.yaw=0;camT.pitch=8;camName='';mark('#sgCam','');return}
+  const its=items.filter(i=>matches(i,sel)&&i.grp===UI.fg);if(!its.length)return;
+  groups(S.t,0);const c=[0,0,0],pts=[];
+  for(const i of its){const m=M4.mul(GM[i.grp],M4.mul(M4.tr(i.ex[0],i.ex[1],i.ex[2]),i.L));const p=[m[12],m[13],m[14]];pts.push(p);c[0]+=p[0];c[1]+=p[1];c[2]+=p[2]}
+  c[0]/=pts.length;c[1]/=pts.length;c[2]/=pts.length;
+  let r=0;for(const p of pts)r=Math.max(r,Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2]));
+  camT.t=c;camT.dist=clamp(r*2.7+60,110,350);
+  if(UI.fg==='watch'){camT.yaw=36;camT.pitch=14}else{camT.yaw=-26;camT.pitch=10}
+  camName='';mark('#sgCam','');
+}
+const TABFOR={bateria:'bateria',carcasa:'peso',reloj:'medidas',auris:'medidas',placa:'consumo',antena:'consumo',motor:'consumo',mic:'consumo',pantalla:'consumo',parlante:'consumo',sensores:'consumo',camara:'consumo'};
+function select(id,o){
+  o=o||{};
+  if(!id){UI.sel=null;showInfo(null);markParts(null);buildTags();return}
+  UI.sel=id;UI.fg=o.grp||PARTS[id].grps[0];
+  setEx(o.ex!=null?o.ex:1);focusCam();showInfo(id);markParts(id);buildTags();
+  if(!o.keepTab&&TABFOR[id])setTab(TABFOR[id]);
+}
+function markParts(id){$$('#parts .pb').forEach(b=>b.classList.toggle('on',b.dataset.p===(id||'__')))}
+function setTab(t){UI.tab=t;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pn-'+t))}
+function showInfo(id){
+  const el=$('#info');
+  if(!id){el.innerHTML='<h3>Tu radio, en la muñeca</h3><div class="sub">Reloj inteligente + auriculares</div><p>Este objeto escucha una <b>radio comunitaria por Internet</b>, en tiempo real, y usa <b>inteligencia artificial</b> para escribir subtítulos, entender tu voz y avisarte con una vibración cuando hay un mensaje importante para el barrio.</p><p class="r">Tocá una parte de la izquierda para abrirla, o apretá <b>Recorrido automático</b> y mirá cómo viaja la información: <b>entra</b> por la antena, se <b>procesa</b> en la placa y <b>responde</b> en tus oídos.</p><p class="q">Arrastrá para girar · rueda o pellizco para acercar.</p>';return}
+  const p=PARTS[id],both=p.grps.length>1;
+  el.innerHTML=`<h3>${p.name}</h3><div class="sub">${p.sub}</div>`+
+   (both?`<div class="grp">Mirar en: <button class="btn sm ${UI.fg==='watch'?'on':''}" data-g="watch">Reloj</button><button class="btn sm ${UI.fg!=='watch'?'on':''}" data-g="budL">Auricular</button></div>`:'')+
+   `<p>${p.what}</p><p class="r"><b>En tu radio:</b> ${p.role}</p><dl>${p.data.map(d=>`<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl><div class="live"><h4>En vivo</h4><dl id="liveDl"></dl></div><p class="q"><b>Pensá:</b> ${p.ask}</p>`;
+  el.scrollTop=0;updLive();
+}
+$('#info').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||!UI.sel)return;userTakeover();UI.fg=b.dataset.g;focusCam();showInfo(UI.sel);buildTags()});
+function updLive(){const d=$('#liveDl');if(!d||!UI.sel)return;const rows=PARTS[UI.sel].live();d.innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}
+
+/* ---------- pines, rótulos y cotas ---------- */
+const ovl=$('#ovl');
+const pinEls={};
+PORDER.forEach((id,i)=>{const b=document.createElement('button');b.className='pin';b.textContent=i+1;b.title=PARTS[id].name;b.addEventListener('click',()=>{userTakeover();select(id)});ovl.appendChild(b);pinEls[id]=b});
+let tagEls=[];
+function buildTags(){
+  tagEls.forEach(t=>t.el.remove());tagEls=[];
+  if(!UI.sel)return;const p=PARTS[UI.sel],list=UI.fg==='watch'?p.call:p.callB;if(!list)return;
+  for(const[id,txt]of list){if(!byId[id])continue;const el=document.createElement('div');el.className='tag';el.textContent=txt;ovl.appendChild(el);tagEls.push({el,id})}
+}
+let VPm=M4.I(),EYE=[0,0,1],FWD=[0,0,-1],SW=1,SH=1;
+function proj(p){const x=VPm[0]*p[0]+VPm[4]*p[1]+VPm[8]*p[2]+VPm[12],y=VPm[1]*p[0]+VPm[5]*p[1]+VPm[9]*p[2]+VPm[13],w=VPm[3]*p[0]+VPm[7]*p[1]+VPm[11]*p[2]+VPm[15];if(w<=0)return null;return[(x/w*.5+.5)*SW,(1-(y/w*.5+.5))*SH]}
+function updOverlay(){
+  const showPins=UI.pins&&ex.k>.35&&cut.mode==='off';
+  for(const id of PORDER){const el=pinEls[id],it=byId[PIN[id]],q=it&&proj([it.M[12],it.M[13],it.M[14]]);
+    if(q&&showPins){el.style.opacity=UI.sel&&UI.sel!==id?.35:1;el.style.pointerEvents='auto';el.style.transform=`translate(${q[0]}px,${q[1]}px)`}else{el.style.opacity=0;el.style.pointerEvents='none'}
+    el.classList.toggle('on',UI.sel===id)}
+  for(const t of tagEls){const it=byId[t.id],q=proj([it.M[12],it.M[13],it.M[14]]);if(q&&q[0]>10&&q[0]<SW-40&&q[1]>10&&q[1]<SH-10){t.el.style.opacity=1;t.el.style.transform=`translate(${q[0]+12}px,${q[1]}px) translateY(-50%)`}else t.el.style.opacity=0}
+  const svg=$('#dims');
+  if(!UI.dims){if(svg.innerHTML)svg.innerHTML='';return}
+  const line=(a,b,txt)=>{const p=proj(a),q=proj(b);if(!p||!q)return'';const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,tw=txt.length*7.4+12;
+    return`<g stroke="#14202e" stroke-width="1.6" fill="none"><path d="M${p[0]},${p[1]}L${q[0]},${q[1]}"/><circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#14202e"/><circle cx="${q[0]}" cy="${q[1]}" r="3" fill="#14202e"/></g><rect x="${mx-tw/2}" y="${my-11}" width="${tw}" height="22" rx="6" fill="#fff" stroke="#14202e" stroke-width="1.2"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#14202e" font-family="system-ui,sans-serif">${txt}</text>`};
+  const G=GM.watch,w=(x,y,z)=>M4.pt(G,x,y,z);let h='';
+  h+=line(w(-19.5,8,29),w(19.5,8,29),'39 mm')+line(w(26,8,-23),w(26,8,23),'46 mm')+line(w(-25,-5.1,0),w(-25,5.2,0),'9,7 mm');
+  if(ex.k<.1){const B=GM.budL,b=(x,y,z)=>M4.pt(B,x,y,z);h+=line(b(-10,8.6,-13),b(-10,-22,-13),'30,9 mm')+line(b(-3,-26,-9.6),b(-3,-26,9.6),'19,2 mm')+line(b(-10,13,0),b(17,13,0),'27 mm')}
+  svg.innerHTML=h;
+}
+
+/* ================= Dibujo ================= */
+const Z3=[0,0,0],GHC=[.55,.6,.66];
+let dpr=1,lastScr=-1,spark=[];
+function fit(){
+  const r=stage.getBoundingClientRect();dpr=[.75,1,Math.min(2,window.devicePixelRatio||1)][Q];
+  const w=Math.max(2,Math.round(r.width*dpr)),h=Math.max(2,Math.round(r.height*dpr));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  SW=r.width;SH=r.height;
+}
+new ResizeObserver(fit).observe(stage);
+const sph=(x,y,z,r)=>new Float32Array([r,0,0,0,0,r,0,0,0,0,r,0,x,y,z,1]);
+function renderGL(dt){
+  const t=S.t,W_=canvas.width,H_=canvas.height;
+  gl.viewport(0,0,W_,H_);gl.clearColor(.914,.929,.945,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  /* cámara */
+  const k=1-Math.exp(-dt*5.5);
+  let dy=((camT.yaw-cam.yaw+540)%360)-180;cam.yaw+=dy*k;cam.pitch+=(camT.pitch-cam.pitch)*k;cam.dist+=(camT.dist-cam.dist)*k;
+  for(let i=0;i<3;i++)cam.t[i]+=(camT.t[i]-cam.t[i])*k;
+  const yw=cam.yaw*D2R,pt=cam.pitch*D2R;
+  const fa=Math.max(1,.934/(W_/H_));const dd=fa*cam.dist*((!UI.sel||UI.sel==='auris')?1+.42*exE(ex.k):1);const eye=[cam.t[0]+dd*Math.sin(yw)*Math.cos(pt),cam.t[1]+dd*Math.sin(pt),cam.t[2]+dd*Math.cos(yw)*Math.cos(pt)];
+  const lk=M4.look(eye,cam.t,[0,1,0]),P=M4.persp(28*D2R,W_/H_,15,1400),VP=M4.mul(P,lk.m);VPm=VP;EYE=eye;FWD=lk.f;
+  const bk=[-lk.f[0],-lk.f[1],-lk.f[2]],nrm=v=>{const l=Math.hypot(v[0],v[1],v[2]);return[v[0]/l,v[1]/l,v[2]/l]};
+  const L1=nrm([-lk.r[0]*.6+lk.u[0]*.75+bk[0]*.55,-lk.r[1]*.6+lk.u[1]*.75+bk[1]*.55,-lk.r[2]*.6+lk.u[2]*.75+bk[2]*.55]);
+  const L2=nrm([lk.r[0]*.8+lk.u[0]*.1+bk[0]*.4,lk.r[1]*.8+lk.u[1]*.1+bk[1]*.4,lk.r[2]*.8+lk.u[2]*.1+bk[2]*.4]);
+  gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uEye,eye);gl.uniform3fv(U.uL1,L1);gl.uniform3fv(U.uL2,L2);gl.uniform3fv(U.uUp,lk.u);gl.uniform3fv(U.uAcc,ACC);
+  gl.uniform2f(U.uRes,W_,H_);gl.uniform1f(U.uOl,0);
+  const cl=cut.mode!=='off';gl.uniform1f(U.uClipOn,cl?1:0);if(cl)gl.uniform4f(U.uClip,cut.mode==='x'?1:0,cut.mode==='y'?1:0,0,cut.pos);
+  /* explosión y animación */
+  ex.k+=(ex.T-ex.k)*(1-Math.exp(-dt*4.2));if(Math.abs(ex.T-ex.k)<.0005)ex.k=ex.T;
+  const e=exE(ex.k);groups(t,e);
+  const ev=S.ev,vib=S.radio?S.vol:0;
+  byId.haptic.dp[0]=ev.buzz*Math.sin(t*70)*.7;
+  byId.spkm.dp[1]=vib*Math.sin(t*90)*.1;
+  for(const P_ of['L','R'])byId[P_+'_mem'].dp[0]=vib*Math.sin(t*110)*.22;
+  byId.crown.sp+=ev.voice*dt*2.2;
+  const sel=UI.sel,dtk=1-Math.exp(-dt*8),vis=[];
+  for(const it of items){
+    const m=sel?matches(it,sel):true,tf=sel&&m?1:0,tg=sel&&!m?1:0;
+    it.f+=(tf-it.f)*dtk;it.g+=(tg-it.g)*dtk;if(it.f<.002)it.f=0;if(it.g<.002)it.g=0;
+    let M=M4.mul(GM[it.grp],M4.tr(it.ex[0]*e+it.dp[0],it.ex[1]*e+it.dp[1],it.ex[2]*e+it.dp[2]));M=M4.mul(M,it.L);if(it.sp)M=M4.mul(M,M4.ry(it.sp));it.M=M;
+  }
+  /* sombra de piso */
+  gl.depthMask(false);gl.uniform1f(U.uMode,2);gl.uniform1f(U.uAlpha,.20*(1-clamp((cam.pitch-8)/45,0,1)));
+  gl.uniformMatrix4fv(U.uM,false,new Float32Array([250,0,0,0,0,1,0,0,0,0,52,0,0,-82,8,1]));draw(MESH_FLOOR);gl.depthMask(true);
+  /* texto de la pantalla */
+  const now=performance.now();if(now-lastScr>80){lastScr=now;drawScreen(t);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,GLX.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,SC)}
+  const outl=Q>0;
+  const fill=(it,a)=>{gl.uniformMatrix4fv(U.uM,false,it.M);gl.uniform1f(U.uMode,it.kind==='screen'?3:0);gl.uniform3fv(U.uCol,it.col);
+    gl.uniform3fv(U.uEmis,it.em?it.em():(it.emis||Z3));gl.uniform1f(U.uMetal,it.metal);gl.uniform1f(U.uShin,it.shin);gl.uniform1f(U.uAlpha,a);
+    gl.uniform1f(U.uGlow,it.f>.01?it.f*(.5+.16*Math.sin(t*6)):0);draw(it.mesh)};
+  const out=(it,a)=>{const hot=it.f>.5;gl.uniformMatrix4fv(U.uM,false,it.M);gl.uniform1f(U.uMode,1);gl.uniform3fv(U.uCol,hot?ACC:(it.g>.4?GHC:WLD));gl.uniform1f(U.uAlpha,a);
+    gl.uniform1f(U.uOl,(hot?3.2:it.ol)*dpr);draw(it.mesh);gl.uniform1f(U.uOl,0)};
+  const opq=[],trn=[];
+  for(const it of items){const a=it.alpha*(1-it.g)+it.g*(it.kind==='glass'?.04:.09);
+    if(it.alpha>=.99&&it.g<.01)opq.push(it);else{it.a=a;it.z=(it.M[12]-eye[0])*lk.f[0]+(it.M[13]-eye[1])*lk.f[1]+(it.M[14]-eye[2])*lk.f[2];trn.push(it)}}
+  if(outl)for(const it of opq)if(it.ol>0)out(it,1);
+  for(const it of opq)fill(it,1);
+  gl.depthMask(false);
+  trn.sort((a,b)=>b.z-a.z);
+  for(const it of trn){if(outl&&it.ol>0&&(it.g>.01||it.f>.01))out(it,it.g>.5?.28:.9);if(it.a>.003)fill(it,it.a)}
+  /* paquetes de datos y ondas de sonido */
+  gl.uniform1f(U.uMode,1);gl.uniform3fv(U.uCol,ACC);
+  for(const f of FLOWS){
+    if(f.ev?S.ev[f.ev]<.05:!S.radio)continue;
+    const inten=sel?(f.parts.includes(sel)||sel==='reloj'||sel==='auris'?1:.25):1,pts=flowPath(f);let tot=0;const cum=[0];
+    for(let i=1;i<pts.length;i++){tot+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]);cum.push(tot)}
+    const n=5;
+    for(let j=0;j<n;j++){const d=((t*.32+j/n)%1)*tot;let s=1;while(s<cum.length-1&&cum[s]<d)s++;const u=(d-cum[s-1])/Math.max(1e-6,cum[s]-cum[s-1]);
+      const p=[lerp(pts[s-1][0],pts[s][0],u),lerp(pts[s-1][1],pts[s][1],u),lerp(pts[s-1][2],pts[s][2],u)];
+      gl.uniformMatrix4fv(U.uM,false,sph(p[0],p[1],p[2],2.6));gl.uniform1f(U.uAlpha,.2*inten);draw(MESH_SPH);
+      gl.uniformMatrix4fv(U.uM,false,sph(p[0],p[1],p[2],1.15));gl.uniform1f(U.uAlpha,.95*inten);draw(MESH_SPH)}
+  }
+  if(S.radio&&S.vol>.03){
+    for(const g of['budL','budR']){const tipx=byId[(g==='budL'?'L':'R')+'_tip'];
+      for(let j=0;j<3;j++){const ph=(t*.8+j/3)%1,xx=17+21*e+ph*15,sc=lerp(.9,2.4,ph);
+        const m=M4.mul(GM[g],M4.mul(M4.tr(xx,0,0),M4.mul(M4.rz(-Math.PI/2),M4.sc(sc))));
+        gl.uniformMatrix4fv(U.uM,false,m);gl.uniform1f(U.uAlpha,(1-ph)*.6*(.4+.6*S.vol)*(sel&&sel!=='parlante'&&sel!=='auris'?.3:1));draw(MESH_RING)}}
+  }
+  gl.depthMask(true);
+}
+
+/* ================= Simulación (una sola entrada: el tiempo) ================= */
+let hist=[],lastHist=0,lastPan=0,lastBuzz=0;
+function simStep(dt){
+  S.t+=dt;S.clock+=dt*S.tscale;S.ev=evAt(S.t);
+  if(S.ev.alert>.5&&!lastBuzz){buzzSound()}lastBuzz=S.ev.alert>.5?1:0;
+  const rows=power(),P=avgP(rows),dh=dt*S.tscale/3600;
+  S.Ew=Math.max(0,S.Ew-P*dh/1000);for(let i=0;i<2;i++)S.Eb[i]=Math.max(0,S.Eb[i]-budP()*dh/1000);
+  S.hr=Math.round(72+4*Math.sin(S.t*.3));
+  if(S.t-lastHist>.25){lastHist=S.t;hist.push(totalP(rows));if(hist.length>80)hist.shift()}
+}
+/* ---------- paneles ---------- */
+const cRows=$('#cRows');let rowEls=null;
+function buildRows(){const r=power();cRows.innerHTML=r.map(x=>`<div class="row"><span>${x.k}</span><div class="bar"><i></i></div><b></b></div>`).join('');rowEls=[...cRows.children]}
+buildRows();
+{const st=$('#wStack'),lg=$('#wLeg');let i=0;
+ st.innerHTML=Object.keys(WG).map((k,j)=>`<i data-k="${k}" style="flex:${WG[k]};min-width:3px;background:${WCOL[j]}"></i>`).join('');
+ lg.innerHTML=Object.keys(WG).map((k,j)=>`<div data-k="${k}"><i style="background:${WCOL[j]}"></i>${WNAME[k]}<b>${fmt(WG[k],1)} g</b></div>`).join('');
+ $('#wTot').textContent=fmt(WATCH_G,1);$('#wBud').textContent=fmt(BUD_G,2)+' g';$('#wAll').textContent=fmt(WATCH_G+STRAP_G+2*BUD_G,1)+' g'}
+const spk=$('#spark'),spc=spk.getContext('2d');
+function updPanels(){
+  const rows=power(),tot=totalP(rows),avg=avgP(rows);
+  rows.forEach((r,i)=>{const el=rowEls[i];el.classList.toggle('hot',UI.sel===r.part);el.children[1].firstChild.style.width=clamp(r.p/130*100,r.p>0?2:0,100)+'%';el.children[2].textContent=fmt(r.p,r.p<10?1:0)})
+  $('#cTot').textContent=fmt(tot,0);
+  /* gráfico */
+  const w=spk.width,h=spk.height;spc.clearRect(0,0,w,h);spc.strokeStyle='#e3e8ee';spc.lineWidth=2;spc.beginPath();spc.moveTo(0,h-2);spc.lineTo(w,h-2);spc.stroke();
+  if(hist.length>1){const mx=Math.max(120,...hist)*1.1;spc.beginPath();hist.forEach((v,i)=>{const x=i/79*w,y=h-4-(v/mx)*(h-10);i?spc.lineTo(x,y):spc.moveTo(x,y)});
+    spc.lineTo((hist.length-1)/79*w,h);spc.lineTo(0,h);spc.closePath();spc.fillStyle='rgba(255,90,31,.13)';spc.fill();
+    spc.beginPath();hist.forEach((v,i)=>{const x=i/79*w,y=h-4-(v/mx)*(h-10);i?spc.lineTo(x,y):spc.moveTo(x,y)});spc.strokeStyle='#ff5a1f';spc.lineWidth=3;spc.lineJoin='round';spc.stroke()}
+  /* batería */
+  const pct=S.Ew/CAP.w*100;$('#gArc').style.strokeDashoffset=301.6*(1-pct/100);$('#gPct').textContent=Math.round(pct)+'%';
+  $('#bMah').textContent=fmt(S.Ew/CAP.w*CAP.wmah,0);$('#bWh').textContent=fmt(S.Ew,2)+' Wh de '+fmt(CAP.w,2)+' Wh · gasta '+fmt(avg,0)+' mW';
+  $('#bAut').textContent=fh(S.Ew*1000/avg);
+  const sc=S.clock,hh=Math.floor(sc/3600)%24,mm=Math.floor(sc/60)%60;$('#bClk').textContent='Hora simulada '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+' · 1 s real = '+fmt(S.tscale/60,S.tscale<60?1:0)+' min';
+  for(let i=0;i<2;i++){const p=S.Eb[i]/CAP.b*100;$(i?'#bR':'#bL').textContent=Math.round(p)+' %  ·  dura '+fh(S.Eb[i]*1000/budP());$(i?'#bRb':'#bLb').style.width=p+'%'}
+  $$('#wStack i').forEach(i=>i.style.background=UI.sel===i.dataset.k?'#ff5a1f':WCOL[Object.keys(WG).indexOf(i.dataset.k)]);
+  $$('#wLeg div').forEach(d=>d.style.fontWeight=UI.sel===d.dataset.k?'800':'400');
+  updLive();
+}
+
+/* ================= Interacción ================= */
+let interacted=false;
+function userTakeover(){interacted=true;if(T.on&&!T.paused){T.paused=true;$('#cPause').textContent='▶ Retomar'}}
+$$('#parts .pb').forEach(b=>b.addEventListener('click',()=>{userTakeover();const p=b.dataset.p;if(!p){select(null);setEx(0);setCut('off',0,true);camTo('tres')}else select(p)}));
+$('#sgEx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;userTakeover();setEx(+b.dataset.v);if(+b.dataset.v){camTo('desarmado')}else{if(!UI.sel)camTo('tres')}});
+$('#rgEx').addEventListener('input',e=>{userTakeover();setEx(e.target.value/100)});
+$('#sgCut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;userTakeover();if(b.dataset.v==='off'){setCut('off',0,true)}else{select(null);setCut(b.dataset.v,0)}});
+$('#rgCut').addEventListener('input',e=>{userTakeover();setCut(cut.mode==='off'?'x':cut.mode,+e.target.value,cut.mode!=='off')});
+$('#sgCam').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;userTakeover();camTo(b.dataset.v)});
+$('#sgAid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;userTakeover();
+  if(b.dataset.v==='pins'){UI.pins=!UI.pins;b.classList.toggle('on',UI.pins)}
+  else if(b.dataset.v==='dims')setDims(!UI.dims);
+  else{Q=(Q+1)%3;b.textContent='Calidad: '+QN[Q];fit()}});
+function setDims(v){UI.dims=v;$('#mDim').classList.toggle('on',v);$$('#sgAid button').forEach(b=>{if(b.dataset.v==='dims')b.classList.toggle('on',v)});if(v&&ex.T>.1)setEx(0)}
+$('#mDim').addEventListener('click',()=>{userTakeover();setDims(!UI.dims);if(UI.dims){setTab('medidas');camTo('tres')}});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){userTakeover();setTab(b.dataset.t)}});
+$('#tgUso').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;userTakeover();const k=b.dataset.k;S[k]=!S[k];b.classList.toggle('on',S[k])});
+$('#bRec').addEventListener('click',()=>{S.Ew=CAP.w;S.Eb=[CAP.b,CAP.b]});
+$('#bSpd').addEventListener('click',e=>{const v=[60,240,900,1],i=(v.indexOf(S.tscale)+1)%v.length;S.tscale=v[i];e.target.textContent='Tiempo ×'+S.tscale});
+$('#bSon').addEventListener('click',e=>{userTakeover();S.sound=!S.sound;if(S.sound&&!auOn(true)){S.sound=false;e.target.textContent='Sonido: no disponible';return}if(!S.sound)auOn(false);e.target.classList.toggle('on',S.sound);e.target.textContent='Sonido: '+(S.sound?'sonando un chamamé':'apagado')});
+$('#bVoz').addEventListener('click',e=>{userTakeover();pickVoice();if(!S.voice&&!VOICE){e.target.textContent='Voz: no hay voz en castellano acá';return}S.voice=!S.voice;if(!S.voice&&window.speechSynthesis)speechSynthesis.cancel();e.target.classList.toggle('on',S.voice);e.target.textContent='Voz: '+(S.voice?'activada':'apagada')});
+/* órbita con mouse / dedo */
+const ptrs=new Map();let pinchD=0;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);userTakeover();camName='';mark('#sgCam','');pinchD=0});
+canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===1){camT.yaw-=dx*.35;camT.pitch=clamp(camT.pitch+dy*.3,-85,88)}
+  else if(ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinchD)camT.dist=clamp(camT.dist*pinchD/d,70,700);pinchD=d}});
+const pu=e=>{ptrs.delete(e.pointerId);pinchD=0};canvas.addEventListener('pointerup',pu);canvas.addEventListener('pointercancel',pu);
+canvas.addEventListener('wheel',e=>{e.preventDefault();userTakeover();camT.dist=clamp(camT.dist*Math.exp(e.deltaY*.0012),70,700)},{passive:false});
+window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.key!==' ')return;interacted=true;
+  if(e.key===' '&&T.on){e.preventDefault();togglePause()}
+  else if(e.key==='Escape'){tourStop();select(null);setEx(0);setCut('off',0,true);camTo('tres')}
+  else if(/^[0-9]$/.test(e.key)){userTakeover();if(e.key==='0'){select(null)}else select(PORDER[+e.key-1])}});
+
+/* ================= Recorrido automático ================= */
+const TOUR=[
+ {t:'Tu radio en la muñeca',x:'Este es un reloj inteligente con auriculares. Escucha una radio comunitaria por Internet, en tiempo real, y usa inteligencia artificial para ayudarte. Vamos a abrirlo y seguir el camino de la información, desde que entra hasta que responde.',
+  run(){select(null);setEx(0);setCut('off',0,true);camTo('tres');S.force=null;S.radio=true;S.screen=true;S.ai=true;syncToggles();setTab('consumo')}},
+ {t:'Lo desarmamos',x:'Mirá cuántas piezas entran en menos de un centímetro de espesor: cristal, pantalla, antena, placa, batería, motor y sensores. Cada una cumple una tarea, y todas se pasan información entre sí.',cur:'#sgEx [data-v="1"]',
+  run(){select(null);setEx(1);camTo('desarmado')}},
+ {t:'Paso 1 · Entra la información',x:'La antena capta las ondas de radio del Wi-Fi. La transmisión de la radio llega en paquetes de datos: mirá los puntitos naranjas que entran. Sin antena no hay radio.',cur:'#parts [data-p="antena"]',
+  run(){select('antena')}},
+ {t:'Paso 2 · El cerebro la convierte en audio',x:'La placa recibe los paquetes. El procesador los ordena y los convierte en sonido. Una copia del audio viaja al chip de inteligencia artificial, y el audio listo va al códec.',cur:'#parts [data-p="placa"]',
+  run(){select('placa')}},
+ {t:'Paso 3 · La IA entiende y subtitula',x:'El chip de IA escucha lo que dice el locutor y lo escribe como subtítulos en la pantalla, y limpia el ruido de fondo. Todo ocurre en el propio reloj, en menos de medio segundo.',cur:'#parts [data-p="pantalla"]',
+  run(){select('pantalla')}},
+ {t:'Paso 4 · Vos también le hablás',x:'Los micrófonos captan tu voz. Si decís «subí el volumen», la IA entiende la orden y el reloj la cumple. Fijate que en la pantalla aparece que te está escuchando.',cur:'#parts [data-p="mic"]',
+  run(){select('mic');S.force={k:'voice',t0:S.t}}},
+ {t:'Paso 5 · Los sensores avisan',x:'El acelerómetro nota cuándo levantás la muñeca y prende la pantalla; el sensor óptico mide tu pulso con luz verde; y los auriculares saben cuándo los tenés puestos. Menos toques, menos batería.',cur:'#parts [data-p="sensores"]',
+  run(){select('sensores');S.force=null}},
+ {t:'Paso 6 · La batería alimenta todo',x:'Todo lo anterior gasta energía. Mirá el panel: con la radio y la IA prendidas el reloj gasta unos trescientos milivatios, y la batería dura pocas horas. Por eso existe el ahorro de energía.',cur:'#parts [data-p="bateria"]',
+  run(){select('bateria')}},
+ {t:'Paso 7 · Responde: el sonido sale',x:'El códec manda el audio por Bluetooth, desde la antena a los dos auriculares. Adentro, una membrana vibra miles de veces por segundo y empuja el aire: así escuchás la radio.',cur:'#parts [data-p="parlante"]',
+  run(){select('parlante',{grp:'budL'})}},
+ {t:'Paso 8 · Te avisa con el cuerpo',x:'Si la radio transmite un aviso importante para la comunidad, el motor háptico sacude una masa y te vibra la muñeca. Es una respuesta que no necesita ni ojos ni oídos.',cur:'#parts [data-p="motor"]',
+  run(){select('motor');S.force={k:'alert',t0:S.t}}},
+ {t:'Vista en corte',x:'Si cortamos el reloj al medio vemos cómo se apilan las capas: cristal, pantalla, antena, placa, batería y tapa con sensores. Todo cabe en menos de un centímetro.',cur:'#sgCut [data-v="x"]',
+  run(){S.force=null;select(null);setEx(0);setCut('x',0);setTab('peso')}},
+ {t:'Así funciona tu objeto',x:'Entra por la antena, se procesa en la placa con ayuda de la IA, y responde en tus oídos, en la pantalla y en tu muñeca. Ahora probalo vos: tocá cada parte y cambiá el uso en el panel de consumo.',cur:'#parts [data-p=""]',
+  run(){select(null);setEx(0);setCut('off',0,true);camTo('tres');setTab('consumo')}}
+];
+const T={on:false,i:-1,el:0,dur:0,paused:false,speech:true,ran:false};
+const nWords=s=>s.split(/\s+/).length;
+function durOf(s){return 2.2+1+Math.max(0,nWords(s.x)-3)*.22}
+function syncToggles(){$$('#tgUso button').forEach(b=>b.classList.toggle('on',!!S[b.dataset.k]))}
+const cur=$('#cursor');
+function moveCursor(sel,cb){
+  const el=sel&&document.querySelector(sel);if(!el){cur.classList.remove('show');cb();return}
+  const r=el.getBoundingClientRect();cur.classList.add('show');cur.style.left=(r.left+r.width*.55)+'px';cur.style.top=(r.top+r.height*.55)+'px';
+  setTimeout(()=>{if(!T.on)return;el.classList.add('click');setTimeout(()=>el.classList.remove('click'),520);setTimeout(()=>{if(T.on)cb()},300)},1050);
+}
+function tourStep(i){
+  T.i=i;const s=TOUR[i];T.el=0;T.dur=durOf(s);T.ran=false;T.speech=!S.voice;
+  $('#capSt').textContent='Paso '+(i+1)+' de '+TOUR.length;$('#capTt').textContent=s.t;$('#capTx').textContent=s.x;$('#capBar').style.width='0%';
+  moveCursor(s.cur,()=>{T.ran=true;s.run();if(S.voice){T.speech=false;speak(s.x,()=>{T.speech=true})}});
+}
+function tourStart(){
+  S.Ew=CAP.w;S.Eb=[CAP.b,CAP.b];
+  T.on=true;T.paused=false;$('#cPause').textContent='⏸ Pausar';$('#cap').classList.add('show');$('#bTour').textContent='■ Detener recorrido';$('#bTour').classList.remove('pri');
+  tourStep(0);
+}
+function tourStop(){
+  if(!T.on)return;T.on=false;T.i=-1;$('#cap').classList.remove('show');cur.classList.remove('show');S.force=null;
+  $('#bTour').textContent='▶ Recorrido automático';$('#bTour').classList.add('pri');if(window.speechSynthesis)speechSynthesis.cancel();
+}
+function tourNext(){if(!T.on)return;if(window.speechSynthesis)speechSynthesis.cancel();if(T.i>=TOUR.length-1)tourStop();else tourStep(T.i+1)}
+function togglePause(){T.paused=!T.paused;$('#cPause').textContent=T.paused?'▶ Retomar':'⏸ Pausar';if(window.speechSynthesis){T.paused?speechSynthesis.pause():speechSynthesis.resume()}}
+function tourTick(dt){
+  if(!T.on||T.paused)return;T.el+=dt;$('#capBar').style.width=clamp(T.el/T.dur*100,0,100)+'%';
+  if(T.ran&&T.el>=T.dur&&T.speech)tourNext();
+}
+$('#bTour').addEventListener('click',()=>{interacted=true;T.on?tourStop():tourStart()});
+$('#cPause').addEventListener('click',togglePause);
+$('#cNext').addEventListener('click',()=>{interacted=true;T.paused=false;$('#cPause').textContent='⏸ Pausar';tourNext()});
+$('#cStop').addEventListener('click',tourStop);
+if(QS.get('auto')!=='0')setTimeout(()=>{if(!interacted&&!T.on)tourStart()},16000);
+
+/* ================= Bucle principal ================= */
+let last=performance.now(),slow=0,frames=0;
+function loop(now){
+  let dt=Math.min(.1,(now-last)/1000);last=now;
+  if(!window.__freeze){simStep(dt);tourTick(dt)}
+  renderGL(dt);updOverlay();
+  if(S.t-lastPan>.25){lastPan=S.t;updPanels()}
+  /* calidad adaptativa: si va lento (netbooks de la escuela), baja un escalón */
+  if(!Qfix&&dt>.045){if(++slow>40&&Q>0){Q--;slow=0;fit();$$('#sgAid button').forEach(b=>{if(b.dataset.v==='q')b.textContent='Calidad: '+QN[Q]})}}else if(dt<.03)slow=Math.max(0,slow-1);
+  requestAnimationFrame(loop);
+}
+$$('#sgAid button').forEach(b=>{if(b.dataset.v==='q')b.textContent='Calidad: '+QN[Q]});
+fit();showInfo(null);setEx(0);camTo('tres');mark('#sgCut','off');buildTags();
+S.ev=evAt(0);
+requestAnimationFrame(loop);
+window.SIM={S,UI,items,byId,cam,camT,cut,ex,select,setEx,setCut,camTo,setTab,setDims,tourStart,tourStop,tourStep,tourNext,TOUR,T,freeze:v=>{window.__freeze=v},step:dt=>{simStep(dt)}};
+
+/* ================= Modo celular: hojas inferiores y controles movidos ================= */
+(()=>{
+  const mq=matchMedia('(max-width:980px),(max-height:520px)');
+  const body=document.body,main=$('main'),stage=$('#stage'),dock=$('#dock'),cap=$('#cap'),hb=$('.hbtns');
+  const vs=document.createElement('div');vs.id='vsheet';vs.className='card';vs.setAttribute('aria-label','Vistas, voz y sonido');
+  const ex=document.createElement('div');ex.className='dg';
+  ex.innerHTML='<label class="t">Narración y sonido</label><div class="xrow"></div>';
+  let tab='';
+
+  function setM(t){
+    tab=t||'';body.dataset.m=tab;
+    $$('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===tab));
+  }
+  function apply(){
+    const m=mq.matches;body.classList.toggle('mob',m);
+    if(m){
+      vs.append(dock,ex);ex.querySelector('.xrow').append($('#bVoz'),$('#bSon'));
+      main.append(vs,cap);
+      setM(tab);
+    }else{
+      stage.append(dock);stage.insertBefore(cap,dock);hb.append($('#bVoz'),$('#bSon'));
+      vs.remove();ex.remove();body.removeAttribute('data-m');
+    }
+  }
+  /* pestañas: tocar la abierta la cierra; si hay recorrido en marcha, se sale de él */
+  $('#mtabs').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(T.on)tourStop();
+    userTakeover();
+    setM(b.dataset.m===tab?'':b.dataset.m);
+  });
+  /* elegir una parte (botón o pin) abre la explicación */
+  $$('#parts .pb').forEach(b=>b.addEventListener('click',()=>{if(mq.matches)setM(b.dataset.p===''?'':'info')}));
+  document.addEventListener('click',e=>{if(mq.matches&&e.target.closest('.pin'))setM('info')});
+  /* durante el recorrido se cierran las hojas y queda la leyenda debajo del 3D */
+  new MutationObserver(()=>{
+    const on=cap.classList.contains('show');body.classList.toggle('touring',on);
+    if(on&&mq.matches)setM('');
+  }).observe(cap,{attributes:true,attributeFilter:['class']});
+  (mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(apply));
+  apply();
+})();
+
+</script>
+</body>
+</html>
